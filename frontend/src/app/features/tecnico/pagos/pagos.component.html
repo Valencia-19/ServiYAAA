@@ -1,0 +1,29 @@
+<section class="payments-page">
+  <header class="payments-hero">
+    <div><span>FINANZAS DEL TÉCNICO</span><h1>Mis pagos</h1><p>Registra dónde deseas recibir tus depósitos y revisa cada desembolso.</p></div>
+    <div class="hero-shield">S/</div>
+  </header>
+  @if (loading()) { <div class="card">Cargando información financiera...</div> } @else {
+    <div class="payments-grid">
+      <form class="card payout-account" [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="section-title"><div><small>CUENTA DE DESTINO</small><h2>¿Dónde recibes tus pagos?</h2></div><span class="status">{{ cuenta() ? 'Registrada' : 'Pendiente' }}</span></div>
+        <div class="method-picker">
+          <label [class.active]="form.controls.metodo.value === 'YAPE'"><input type="radio" formControlName="metodo" value="YAPE"> Yape</label>
+          <label [class.active]="form.controls.metodo.value === 'CUENTA_BANCARIA'"><input type="radio" formControlName="metodo" value="CUENTA_BANCARIA"> Cuenta bancaria</label>
+        </div>
+        <div class="grid grid-2"><div class="field"><label>Titular *</label><input class="input" formControlName="titular"></div><div class="field"><label>Documento *</label><div class="inline"><select class="select" formControlName="tipoDocumento"><option>DNI</option><option>CE</option></select><input class="input" formControlName="numeroDocumento"></div></div></div>
+        @if (form.controls.metodo.value === 'YAPE') { <div class="field"><label>Número asociado a Yape *</label><input class="input" formControlName="telefonoYape" maxlength="15"></div> }
+        @if (form.controls.metodo.value === 'CUENTA_BANCARIA') { <div class="grid grid-2"><div class="field"><label>Banco *</label><input class="input" formControlName="banco"></div><div class="field"><label>Número de cuenta *</label><input class="input" formControlName="numeroCuenta"></div></div><div class="field"><label>CCI *</label><input class="input" formControlName="cci"></div> }
+        <p class="security-note">Estos datos solo se muestran al trabajador responsable del desembolso.</p>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Guardando...' : 'Guardar cuenta' }}</button>
+      </form>
+      <article class="card history">
+        <div class="section-title"><div><small>MOVIMIENTOS</small><h2>Historial de pagos</h2></div><strong>{{ pagos().length }}</strong></div>
+        @if (!pagos().length) { <div class="empty">Todavía no tienes pagos asociados.</div> }
+        @for (pago of pagos(); track pago.id) {
+          <div class="payment-row"><div><span class="payment-id">Solicitud #{{ pago.solicitudId }}</span><strong>S/ {{ pago.neto | number:'1.2-2' }}</strong><small>{{ pago.createdAt | date:'dd/MM/yyyy HH:mm' }}</small></div><div class="payment-state"><span [class.paid]="pago.estado === 'LIQUIDADO'">{{ pago.estado.replaceAll('_', ' ') }}</span>@if (pago.numeroOperacionDesembolso) { <small>Op. {{ pago.numeroOperacionDesembolso }}</small> }@if (pago.comprobanteDesembolsoUrl) { <button class="link-button" (click)="descargar(pago)">Descargar comprobante</button> }</div></div>
+        }
+      </article>
+    </div>
+  }
+</section>

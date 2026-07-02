@@ -1,0 +1,49 @@
+<div class="stack gap-5">
+  <h1>Postulaciones de técnicos</h1>
+
+  <div class="filter-tabs">
+    @for (estado of estados; track estado) {
+      <button
+        type="button"
+        class="filter-tab"
+        [class.active]="estadoSeleccionado() === estado"
+        (click)="cambiarEstado(estado)"
+      >
+        {{ estado }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="card skeleton" style="height: 200px"></div>
+  } @else if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  } @else if (postulaciones().length === 0) {
+    <div class="card text-center"><p style="margin:0">No hay postulaciones en estado {{ estadoSeleccionado() }}.</p></div>
+  } @else {
+    <div class="card table-scroll" style="padding:0">
+      <table class="postulaciones-table">
+        <thead>
+          <tr>
+            <th>Nombre público</th>
+            <th>Experiencia</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of postulaciones(); track p.id) {
+            <tr>
+              <td><strong>{{ p.nombrePublico }}</strong></td>
+              <td>{{ p.experienciaAnios ?? '—' }} años</td>
+              <td><span class="badge" [class]="badgeClass(p.estado)">{{ p.estado }}</span></td>
+              <td class="muted">{{ p.fechaPostulacion | date: 'd MMM yyyy' }}</td>
+              <td><a [routerLink]="['/app/admin/postulaciones', p.id]" class="btn btn-outline btn-sm">Revisar</a></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

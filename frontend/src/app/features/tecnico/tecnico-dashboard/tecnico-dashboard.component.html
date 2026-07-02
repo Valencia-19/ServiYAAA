@@ -1,0 +1,176 @@
+<div class="tech-page dashboard-page">
+  @if (loading()) {
+    <div class="card dashboard-skeleton"></div>
+  } @else {
+    <section class="dashboard-hero">
+      <div>
+        <span class="tech-kicker">Panel técnico</span>
+        <h1>Hola, {{ nombreSaludo() }}</h1>
+        <p>Aquí tienes un resumen de tu actividad como técnico, tus ofertas, trabajos y avances de perfil.</p>
+        <div class="hero-badges">
+          <span class="availability-pill" [class]="statusClass()">{{ statusText() }}</span>
+          <span class="profile-pill">Perfil conectado a MS3</span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a routerLink="/app/tecnico/ofertas" class="btn btn-accent">Ver ofertas</a>
+        <a routerLink="/app/tecnico/mi-perfil" class="btn btn-hero-outline">Editar perfil</a>
+      </div>
+    </section>
+
+    <section class="dashboard-metrics">
+      @for (metric of metrics(); track metric.label) {
+        <article class="card metric-item" [class]="'metric-card-' + metric.tone">
+          <span class="metric-icon" [class]="'metric-' + metric.tone">{{ metric.icon }}</span>
+          <div>
+            <strong>{{ metric.value }}</strong>
+            <span>{{ metric.label }}</span>
+            <small>{{ metric.detail }}</small>
+          </div>
+        </article>
+      }
+    </section>
+
+    <section class="dashboard-duo">
+      <article class="card dashboard-section">
+        <div class="section-head">
+          <h2>Próximas asignaciones</h2>
+          <a routerLink="/app/tecnico/trabajos">Ver todas</a>
+        </div>
+
+        @if (proximosTrabajos().length === 0) {
+          <div class="dashboard-empty compact-empty">
+            <span>TR</span>
+            <div>
+              <h3>No hay asignaciones activas</h3>
+              <p>Cuando MS5 confirme trabajos para ti aparecerán aquí.</p>
+            </div>
+          </div>
+        } @else {
+          <div class="activity-stack">
+            @for (trabajo of proximosTrabajos(); track trabajo.id) {
+              <article class="activity-card">
+                <div>
+                  <span class="date-chip">
+                    @if (trabajo.fechaAsignacion) {
+                      {{ trabajo.fechaAsignacion | date:'dd MMM, HH:mm' }}
+                    } @else {
+                      Sin fecha
+                    }
+                  </span>
+                  <strong>Trabajo #{{ trabajo.id }}</strong>
+                  <small>Solicitud #{{ trabajo.solicitudId }}</small>
+                </div>
+                <span class="job-status" [class]="claseTrabajo(trabajo.estado)">{{ estadoTrabajo(trabajo.estado) }}</span>
+              </article>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="card dashboard-section">
+        <div class="section-head">
+          <h2>Ofertas recientes</h2>
+          <a routerLink="/app/tecnico/ofertas">Ver todas</a>
+        </div>
+
+        @if (ofertasRecientes().length === 0) {
+          <div class="dashboard-empty compact-empty">
+            <span>0</span>
+            <div>
+              <h3>Sin ofertas nuevas</h3>
+              <p>Cuando MS5 cree ofertas compatibles aparecerán aquí.</p>
+            </div>
+          </div>
+        } @else {
+          <div class="offer-stack">
+            @for (oferta of ofertasRecientes(); track oferta.id) {
+              <article class="offer-card">
+                <div>
+                  <strong>Oferta #{{ oferta.id }}</strong>
+                  <small>Solicitud #{{ oferta.solicitudId }}</small>
+                  <span>
+                    @if (oferta.enviadaAt) {
+                      {{ oferta.enviadaAt | date:'dd MMM, HH:mm' }}
+                    } @else {
+                      Sin fecha
+                    }
+                  </span>
+                </div>
+                <div class="offer-actions">
+                  <span class="soft-badge">{{ oferta.estado }}</span>
+                  <a routerLink="/app/tecnico/ofertas" class="btn btn-accent btn-sm">Responder</a>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </article>
+    </section>
+
+    <section class="quick-row">
+      <a routerLink="/app/tecnico/mi-perfil" class="card quick-card">
+        <span class="quick-icon">PE</span>
+        <div>
+          <strong>Mi perfil</strong>
+          <small>Edita tu información</small>
+        </div>
+      </a>
+      <a routerLink="/app/tecnico/especialidades" class="card quick-card">
+        <span class="quick-icon">ES</span>
+        <div>
+          <strong>Especialidades</strong>
+          <small>Gestiona servicios</small>
+        </div>
+      </a>
+      <a routerLink="/app/tecnico/disponibilidad" class="card quick-card">
+        <span class="quick-icon">DI</span>
+        <div>
+          <strong>Disponibilidad</strong>
+          <small>Horarios y turnos</small>
+        </div>
+      </a>
+      <a routerLink="/app/tecnico/ubicacion" class="card quick-card">
+        <span class="quick-icon">UB</span>
+        <div>
+          <strong>Ubicación</strong>
+          <small>Zona de trabajo</small>
+        </div>
+      </a>
+      <a routerLink="/app/tecnico/trabajos" class="card quick-card">
+        <span class="quick-icon">TR</span>
+        <div>
+          <strong>Mis trabajos</strong>
+          <small>Historial y estado</small>
+        </div>
+      </a>
+      <a routerLink="/app/estado-postulacion" class="card quick-card">
+        <span class="quick-icon">MP</span>
+        <div>
+          <strong>Postulación</strong>
+          <small>Avance de alta</small>
+        </div>
+      </a>
+    </section>
+
+    <section class="card notification-panel">
+      <div class="section-head">
+        <h2>Notificaciones importantes</h2>
+        <a routerLink="/app/notificaciones">Ver todas</a>
+      </div>
+
+      <div class="notification-grid">
+        @for (item of notificaciones(); track item.title) {
+          <article class="notification-card" [class]="'notification-' + item.tone">
+            <span>{{ item.tone === 'warning' ? '!' : item.tone === 'success' ? 'OK' : 'i' }}</span>
+            <div>
+              <strong>{{ item.title }}</strong>
+              <small>{{ item.detail }}</small>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</div>

@@ -1,0 +1,75 @@
+package com.upeu.servicerequest.service;
+
+import com.upeu.servicerequest.dto.request.ActualizarEstadoSolicitudRequest;
+import com.upeu.servicerequest.dto.request.CrearSolicitudRequest;
+import com.upeu.servicerequest.dto.response.SolicitudResponse;
+import com.upeu.servicerequest.entity.SolicitudServicio;
+import com.upeu.servicerequest.repository.SolicitudRepository;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.Instant;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class SolicitudService {
+    private final SolicitudRepository solicitudRepository;
+
+    @Transactional
+    public SolicitudResponse crear(@Valid CrearSolicitudRequest request) {
+        SolicitudServicio s = SolicitudServicio.builder()
+                .clienteId(request.getClienteId())
+                .descripcion(request.getDescripcion())
+                .lat(request.getLat())
+                .lng(request.getLng())
+                .estado("CREADA")
+                .tecnicoAsignadoId(null)
+                .createdAt(Instant.now())
+                .updatedAt(null)
+                .build();
+        SolicitudServicio saved = solicitudRepository.save(s);
+        log.info("Solicitud creada id={} estado={}", saved.getId(), saved.getEstado());
+        return toResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public SolicitudResponse obtener(Long id) {
+        log.debug("Buscando solicitud id={}", id);
+        return solicitudRepository.findById(id)
+                .map(this::toResponse)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Solicitud no encontrada"));
+    }
+
+    @Transactional
+    public void actualizarEstado(Long id, @Valid ActualizarEstadoSolicitudRequest request) {
+        SolicitudServicio s = solicitudRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Solicitud no encontrada"));
+        s.setEstado(request.getEstado());
+        if (request.getTecnicoId() != null) {
+            s.setTecnicoAsignadoId(request.getTecnicoId());
+        }
+        s.setUpdatedAt(Instant.now());
+        solicitudRepository.save(s);
+        log.info("Solicitud id={} actualizada a estado={} tecnicoId={}", id, s.getEstado(), s.getTecnicoAsignadoId());
+    }
+
+    private SolicitudResponse toResponse(SolicitudServicio s) {
+        return SolicitudResponse.builder()
+                .id(s.getId())
+                .clienteId(s.getClienteId())
+                .descripcion(s.getDescripcion())
+                .lat(s.getLat())
+                .lng(s.getLng())
+                .estado(s.getEstado())
+                .tecnicoAsignadoId(s.getTecnicoAsignadoId())
+                .createdAt(s.getCreatedAt())
+                .updatedAt(s.getUpdatedAt())
+                .build();
+    }
+}

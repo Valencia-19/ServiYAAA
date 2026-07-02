@@ -1,0 +1,12 @@
+package com.upeu.auth.repository;
+
+import com.upeu.auth.entity.AuthUserRole;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface AuthUserRoleRepository extends JpaRepository<AuthUserRole, Long> {
+    List<AuthUserRole> findByAuthUser_IdOrderByAssignedAtAsc(Long authUserId);
+
+    boolean existsByAuthUser_IdAndRole_Codigo(Long authUserId, String roleCodigo);
+}

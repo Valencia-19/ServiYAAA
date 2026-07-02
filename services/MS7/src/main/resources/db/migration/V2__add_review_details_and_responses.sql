@@ -1,0 +1,28 @@
+ALTER TABLE reviews 
+ADD COLUMN estado VARCHAR(30) NULL,
+ADD COLUMN updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP;
+
+CREATE TABLE review_detalles (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    review_id BIGINT NOT NULL,
+    tecnico_id BIGINT NOT NULL,
+    puntualidad INT NOT NULL,
+    calidad INT NOT NULL,
+    trato INT NOT NULL,
+    precio INT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_review_detalle_review FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE
+);
+
+CREATE TABLE review_respuestas (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    review_id BIGINT NOT NULL,
+    tecnico_id BIGINT NOT NULL,
+    respuesta VARCHAR(1000) NOT NULL,
+    estado VARCHAR(30) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_review_respuesta_review FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE
+);

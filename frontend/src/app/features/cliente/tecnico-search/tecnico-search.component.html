@@ -1,0 +1,102 @@
+<div class="stack gap-5">
+  <div class="card card-elevated welcome-card">
+    <div>
+      <span class="badge badge-info">Selección directa</span>
+      <h1 style="margin-top:var(--sp-3)">Buscar técnico</h1>
+      <p style="margin:0">Los resultados priorizan cercanía, especialidad, reputación y favoritos.</p>
+    </div>
+  </div>
+
+  @if (solicitud(); as request) {
+    <div class="card">
+      <strong>{{ request.servicioNombre }}</strong>
+      <p>{{ request.descripcion }}</p>
+      @if (request.presupuestoCliente != null) {
+        <span class="badge badge-neutral">Presupuesto orientativo: S/ {{ request.presupuestoCliente }}</span>
+      }
+    </div>
+  }
+
+  @if (errorMessage()) { <div class="alert alert-danger">{{ errorMessage() }}</div> }
+
+  <form class="card grid grid-3" [formGroup]="filters" (ngSubmit)="search()">
+    <div class="field">
+      <label for="texto">Problema o especialidad</label>
+      <input id="texto" class="input" formControlName="texto" placeholder="Electricidad, fuga, limpieza..." />
+    </div>
+    <div class="field">
+      <label for="distancia">Distancia máxima</label>
+      <input id="distancia" class="input" type="number" formControlName="distanciaMaxKm" />
+    </div>
+    <div class="field">
+      <label for="ranking">Reputación mínima</label>
+      <select id="ranking" class="select" formControlName="rankingMinimo">
+        <option [value]="0">Todas</option><option [value]="3">3 o mas</option><option [value]="4">4 o mas</option><option [value]="4.5">4.5 o mas</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Buscar</button>
+  </form>
+
+  @if (compared().length) {
+    <section class="card">
+      <h2>Comparación ({{ compared().length }}/3)</h2>
+      <div class="grid grid-3">
+        @for (candidate of compared(); track candidate.tecnicoId) {
+          <article class="card" style="box-shadow:none">
+            <strong>{{ candidate.nombre }}</strong>
+            <p>{{ candidate.distanciaKm | number:'1.1-1' }} km · {{ candidate.ranking ?? 'Sin resenas' }}</p>
+            <p><strong>{{ candidate.precioDesde != null ? ('Desde S/ ' + candidate.precioDesde) : 'Precio por cotizar' }}</strong></p>
+            <small>{{ candidate.especialidades.join(', ') }}</small>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  @if (loading()) {
+    <div class="card skeleton" style="height:180px"></div>
+  } @else if (!candidates().length && !errorMessage()) {
+    <div class="alert alert-info">No se encontraron técnicos con los filtros seleccionados.</div>
+  } @else {
+    <div class="stack gap-3">
+      @for (candidate of candidates(); track candidate.tecnicoId) {
+        <article class="card card-hover">
+          <div class="row justify-between gap-4" style="align-items:start;flex-wrap:wrap">
+            <div style="flex:1">
+              @if (favoriteIds().has(candidate.tecnicoId)) { <span class="badge badge-warning">Favorito</span> }
+              <h2>{{ candidate.nombre || 'Técnico' }}</h2>
+              <p>{{ candidate.descripcion || 'Técnico disponible para atender la solicitud.' }}</p>
+              <div class="row gap-2" style="flex-wrap:wrap">
+                <span class="badge badge-info">{{ candidate.distanciaKm | number:'1.1-1' }} km</span>
+                <span class="badge badge-success">{{ candidate.ranking ?? 'Sin reseñas' }} estrellas</span>
+                <span class="badge badge-warning">{{ candidate.precioDesde != null ? ('Desde S/ ' + candidate.precioDesde) : 'Precio por cotizar' }}</span>
+                @for (specialty of candidate.especialidades; track specialty) { <span class="badge badge-neutral">{{ specialty }}</span> }
+              </div>
+            </div>
+            <div class="stack gap-2">
+              <button class="btn btn-primary" type="button" [disabled]="selectingId() === candidate.tecnicoId" (click)="select(candidate)">Seleccionar</button>
+              <button class="btn btn-secondary" type="button" (click)="toggleFavorite(candidate)">{{ favoriteIds().has(candidate.tecnicoId) ? 'Quitar favorito' : 'Guardar favorito' }}</button>
+              <button class="btn btn-secondary" type="button" (click)="toggleCompare(candidate)">{{ isCompared(candidate.tecnicoId) ? 'Quitar comparación' : 'Comparar' }}</button>
+              <button class="btn btn-secondary" type="button" (click)="loadHistory(candidate)">Ver historial</button>
+            </div>
+          </div>
+          @if (histories()[candidate.tecnicoId]; as history) {
+            <div style="margin-top:var(--sp-4)">
+              <h3>Trabajos finalizados</h3>
+              @if (!history.length) { <p class="muted">Aun no tiene trabajos finalizados visibles.</p> }
+              @for (work of history; track work.solicitudId) { <p>{{ work.categoriaNombre }} · {{ work.servicioNombre }}</p> }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+
+  @if (page(); as result) {
+    <div class="row gap-3" style="justify-content:center">
+      <button class="btn btn-secondary" type="button" [disabled]="result.page === 0" (click)="load(result.page - 1)">Anterior</button>
+      <span>Página {{ result.page + 1 }} de {{ result.totalPages || 1 }}</span>
+      <button class="btn btn-secondary" type="button" [disabled]="result.page + 1 >= result.totalPages" (click)="load(result.page + 1)">Siguiente</button>
+    </div>
+  }
+</div>

@@ -1,0 +1,103 @@
+<header class="nav">
+  <div class="container nav-inner">
+    <a routerLink="/" class="nav-brand" aria-label="ServiYa, inicio">
+      <img src="assets/logo/logo-navy.png" alt="ServiYa" class="nav-logo" />
+    </a>
+    <nav class="nav-links">
+      <a routerLink="/login" class="btn btn-ghost btn-sm">Iniciar sesión</a>
+      <a routerLink="/registro" class="btn btn-primary btn-sm">Crear cuenta</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="pin-pulse"></span> Servicios a un clic</span>
+      <h1>Soluciones para tu hogar, sin complicaciones.</h1>
+      <p class="hero-sub">
+        Encuentra técnicos, gestiona tu postulación y mantén el control de cada paso desde una sola cuenta.
+      </p>
+      <div class="hero-actions">
+        <a routerLink="/registro" class="btn btn-accent">Pedir un servicio</a>
+        <a routerLink="/registro" class="btn btn-outline">Quiero ser técnico</a>
+      </div>
+      <div class="hero-trust">
+        <span>Cuenta protegida</span>
+        <span>Perfiles por rol</span>
+        <span>Proceso trazable</span>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-label="ServiYa, servicios para el hogar">
+      <div class="brand-panel">
+        <span class="brand-kicker">SERVICIOS PARA EL HOGAR</span>
+        <img src="assets/logo/logo-navy.png" alt="ServiYa" class="hero-logo-mark" />
+        <div class="brand-meta">
+          <span>Cliente</span><i></i><span>Técnico</span><i></i><span>Administrador</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="categorias">
+  <div class="container">
+    <h2 class="text-center">Servicios para cada necesidad del hogar</h2>
+    <div class="grid grid-3 categoria-grid">
+      @for (c of categorias; track c.nombre) {
+        <div class="card card-hover categoria-card">
+          <span class="categoria-icon">{{ c.icon }}</span>
+          <span>{{ c.nombre }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="pasos">
+  <div class="container">
+    <h2 class="text-center">Así de simple funciona</h2>
+    <div class="grid grid-3">
+      @for (paso of pasos; track paso.titulo; let i = $index) {
+        <div class="card paso-card">
+          <span class="paso-icon">{{ paso.icon }}</span>
+          <h3>{{ paso.titulo }}</h3>
+          <p>{{ paso.texto }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="capacidades">
+  <div class="container">
+    <div class="card card-elevated capacidades-card">
+      <div>
+        <span class="badge badge-info">Integración real</span>
+        <h2>Lo que ya puedes probar</h2>
+        <p>Estas funciones consumen MS1 Auth y MS3 Technician mediante el Gateway.</p>
+      </div>
+      <ul>
+        @for (capacidad of capacidadesDisponibles; track capacidad) {
+          <li><span aria-hidden="true">✓</span>{{ capacidad }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="cta-final">
+  <div class="container cta-inner">
+    <h2>¿Eres técnico? Súmate a ServiYa</h2>
+    <p>Postula en minutos, gestiona tu agenda y recibe pagos seguros directo a tu billetera.</p>
+    <a routerLink="/registro" class="btn btn-accent">Crear cuenta gratis</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container row-between">
+    <img src="assets/logo/logo-navy.png" alt="ServiYa" class="footer-logo" />
+    <span class="muted">© 2026 ServiYa — Servicios a un clic</span>
+  </div>
+</footer>

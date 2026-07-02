@@ -1,0 +1,50 @@
+<div class="stack gap-5">
+  <div class="card card-elevated welcome-card">
+    <div>
+      <span class="badge badge-info">Cliente</span>
+      <h1 style="margin-top: var(--sp-3)">Hola</h1>
+      <p class="muted" style="margin: 0">{{ auth.currentUser()?.email }}</p>
+    </div>
+    <div class="client-hero-actions">
+      <a routerLink="/app/cliente/solicitudes/nueva" class="btn btn-accent">Crear solicitud</a>
+      <a routerLink="/app/postularme" class="btn btn-client-tech">Quiero ser técnico</a>
+      <small>Postula como técnico sin perder tu cuenta de cliente.</small>
+    </div>
+  </div>
+
+  <div class="grid grid-3">
+    <a routerLink="/app/cliente/perfil" class="card card-hover quick-link">
+      <span class="quick-icon">PE</span>
+      <h3>Mi perfil</h3>
+        <p>Actualiza datos personales, dirección principal y preferencias de uso.</p>
+    </a>
+    <a routerLink="/app/cliente/solicitudes/nueva" class="card card-hover quick-link">
+      <span class="quick-icon">NS</span>
+      <h3>Nueva solicitud</h3>
+        <p>Selecciona categoría, servicio y adjunta evidencias para registrar tu pedido.</p>
+    </a>
+    <a routerLink="/app/cliente/solicitudes" class="card card-hover quick-link">
+      <span class="quick-icon">SO</span>
+      <h3>Estado de solicitudes</h3>
+      <p>Consulta detalle, historial de estados y cancelacion cuando corresponda.</p>
+    </a>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="card card-hover quick-link">
+      <span class="quick-icon">MS2</span>
+      <h3>Perfil editable</h3>
+        <p>Conectado a clientes, direcciones y preferencias del cliente.</p>
+    </div>
+    <div class="card card-hover quick-link">
+      <span class="quick-icon">MS4</span>
+      <h3>Solicitudes</h3>
+      <p>Conectado a catalogo, solicitudes, historial, archivos y cancelaciones.</p>
+    </div>
+    <div class="card card-hover quick-link">
+      <span class="quick-icon">ST</span>
+      <h3>Integracion temporal</h3>
+      <p>Si otro modulo falta, la vista conserva stub local para no bloquear tu flujo.</p>
+    </div>
+  </div>
+</div>

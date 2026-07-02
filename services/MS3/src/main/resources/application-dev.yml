@@ -1,0 +1,29 @@
+server:
+  port: 8083
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  datasource:
+    url: jdbc:mysql://${TECHNICIAN_DB_HOST:localhost}:${TECHNICIAN_DB_PORT:3313}/${TECHNICIAN_DB_NAME:db_technician}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${TECHNICIAN_DB_USERNAME:root}
+    password: ${TECHNICIAN_DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  flyway:
+    enabled: true
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-please-change-dev-secret-please-change}
+
+serviya:
+  internal-token: ${INTERNAL_SERVICE_TOKEN:dev-internal-service-token}
+  files:
+    upload-dir: ${MS3_UPLOAD_DIR:uploads/ms3-postulaciones}

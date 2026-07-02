@@ -1,0 +1,231 @@
+<section class="stack gap-5">
+  <div class="card card-elevated request-hero">
+    <div>
+      <span class="eyebrow">SOLICITUD DE SERVICIO</span>
+      <h1>Nueva solicitud de servicio</h1>
+      <p>Cuéntanos el problema y te guiaremos hacia una cotización o el técnico más conveniente.</p>
+    </div>
+    <a routerLink="/app/cliente/solicitudes" class="btn btn-outline">Ver mis solicitudes</a>
+  </div>
+
+  <div class="request-steps" aria-label="Pasos para crear una solicitud">
+    <div class="active"><b>1</b><span><strong>Servicio</strong><small>Elige qué necesitas</small></span></div>
+    <div><b>2</b><span><strong>Problema</strong><small>Describe y adjunta evidencias</small></span></div>
+    <div><b>3</b><span><strong>Atención</strong><small>Cotización o técnico directo</small></span></div>
+  </div>
+
+  <div class="grid request-layout">
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <h2>Detalles de la atención</h2>
+          <p class="muted">Los campos marcados con * son obligatorios.</p>
+        </div>
+      </div>
+
+      @if (loading()) {
+        <div class="stack gap-3">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="field">
+            <label for="categoriaId">Categoría de servicio *</label>
+            <select id="categoriaId" class="select" formControlName="categoriaId">
+              @for (category of categories(); track category.id) {
+                <option [value]="category.id">{{ category.nombre }}</option>
+              }
+            </select>
+            @if (selectedCategoryName() !== '-') {
+              <span class="field-hint category-hint">
+                {{ selectedCategoryDescription() }}
+              </span>
+            }
+          </div>
+
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="servicioId">Servicio específico *</label>
+              <select id="servicioId" class="select" formControlName="servicioId">
+                @for (service of services(); track service.id) {
+                  <option [value]="service.id">{{ service.nombre }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="prioridad">Prioridad</label>
+              <select id="prioridad" class="select" formControlName="prioridad">
+                <option value="NORMAL">Normal</option>
+                <option value="ALTA">Alta</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="descripcion">Descripción del problema *</label>
+            <textarea
+              id="descripcion"
+              class="textarea"
+              formControlName="descripcion"
+              placeholder="Cuéntanos qué necesitas y qué evidencia debe ver el técnico."
+            ></textarea>
+            @if (form.controls.descripcion.invalid && form.controls.descripcion.touched) {
+              <span class="field-error">La descripción del problema es obligatoria.</span>
+            }
+          </div>
+
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="direccionTexto">Dirección de atención *</label>
+              <input id="direccionTexto" class="input" type="text" formControlName="direccionTexto" />
+              @if (form.controls.direccionTexto.invalid && form.controls.direccionTexto.touched) {
+                <span class="field-error">La dirección de atención es obligatoria.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="referencia">Referencia</label>
+              <input id="referencia" class="input" type="text" formControlName="referencia" />
+            </div>
+          </div>
+
+          <div class="card" style="box-shadow:none; margin:var(--sp-4) 0">
+            <h3>¿Necesitas una cotización? *</h3>
+            <label class="row gap-2"><input type="radio" formControlName="requiereCotizacion" [value]="true" /> Sí, quiero que ServiYa revise el problema y prepare una cotización.</label>
+            <label class="row gap-2"><input type="radio" formControlName="requiereCotizacion" [value]="false" /> No, quiero buscar y seleccionar un técnico.</label>
+            <div class="field" style="margin-top:var(--sp-3)">
+              <label for="presupuestoCliente">Presupuesto orientativo (opcional)</label>
+              <input id="presupuestoCliente" class="input" type="number" min="0" step="0.01" formControlName="presupuestoCliente" />
+              <span class="field-hint">Es una referencia del cliente; no reemplaza el precio ni una cotización.</span>
+            </div>
+          </div>
+
+          <div class="location-card">
+            <div class="section-head">
+              <div>
+                <h3>Ubicación</h3>
+                <p class="muted">Busca la dirección o usa tu ubicación actual para dejar el punto exacto.</p>
+              </div>
+            </div>
+
+            <div class="location-actions">
+              <input
+                class="input"
+                type="text"
+                formControlName="locationQuery"
+                placeholder="Ej. Av. Universitaria 1000, Los Olivos"
+              />
+              <button class="btn btn-outline" type="button" (click)="searchLocation()" [disabled]="searchingLocation()">
+                {{ searchingLocation() ? 'Buscando...' : 'Buscar direccion' }}
+              </button>
+              <button class="btn btn-accent" type="button" (click)="useMyLocation()" [disabled]="locating()">
+                {{ locating() ? 'Ubicando...' : 'Usar mi ubicacion' }}
+              </button>
+            </div>
+
+            @if (locationMessage()) {
+              <p class="location-message">{{ locationMessage() }}</p>
+            }
+
+            @if (quickLocationSuggestions().length) {
+              <div class="quick-location-results">
+                @for (result of quickLocationSuggestions(); track result.label) {
+                  <button class="quick-location-result" type="button" (click)="pickLocation(result)">
+                    <strong>{{ result.label }}</strong>
+                    <span>{{ result.distrito || result.provincia || 'Sugerencia rapida' }}</span>
+                  </button>
+                }
+              </div>
+            }
+
+            @if (locationResults().length) {
+              <div class="location-results">
+                @for (result of locationResults(); track result.label) {
+                  <button class="location-result" type="button" (click)="pickLocation(result)">
+                    <strong>{{ result.label }}</strong>
+                    <span>{{ result.distrito || 'Distrito no detectado' }}</span>
+                  </button>
+                }
+              </div>
+            }
+
+            @if (mapUrl(); as currentMapUrl) {
+              <div class="map-frame">
+                <iframe
+                  title="Mapa de ubicacion"
+                  [src]="currentMapUrl"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+            }
+          </div>
+
+          <div class="grid grid-1">
+            <div class="field">
+              <label for="fechaProgramada">Fecha programada</label>
+              <input id="fechaProgramada" class="input" type="datetime-local" formControlName="fechaProgramada" />
+            </div>
+
+          </div>
+
+          <div class="field">
+            <label for="files">Adjuntar evidencias</label>
+            <input id="files" class="input file-input" type="file" multiple (change)="onFilesSelected($event)" />
+            <span class="field-hint">Puedes revisar y retirar archivos antes de enviar la solicitud.</span>
+          </div>
+
+          @if (attachments().length) {
+            <div class="attachment-list">
+              @for (preview of attachmentPreviews(); track preview.file.name; let index = $index) {
+                <div class="attachment-item">
+                  @if (preview.image) { <img [src]="preview.url" [alt]="preview.file.name" style="width:72px;height:72px;object-fit:cover;border-radius:12px" /> }
+                  <div><strong>{{ preview.file.name }}</strong><span>{{ preview.file.type || 'archivo' }} · {{ preview.file.size }} bytes</span></div>
+                  <button type="button" class="btn btn-danger btn-sm" (click)="removeAttachment(index)">Eliminar</button>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Registrando...' : 'Crear solicitud' }}
+            </button>
+          </div>
+        </form>
+      }
+    </article>
+
+    <aside class="card summary-panel">
+      <span class="eyebrow dark">RESUMEN</span>
+      <h2>Tu solicitud</h2>
+      <div class="summary-block">
+        <span class="summary-label">Categoría</span>
+        <strong>{{ selectedCategoryName() }}</strong>
+      </div>
+      <div class="summary-block">
+        <span class="summary-label">Servicio</span>
+        <strong>{{ selectedServiceName() }}</strong>
+      </div>
+      <div class="summary-block">
+        <span class="summary-label">Adjuntos</span>
+        <strong>{{ attachments().length }} archivo(s)</strong>
+      </div>
+      <div class="summary-block">
+        <span class="summary-label">Cliente</span>
+        <strong>{{ profile()?.nombre || 'Cliente' }}</strong>
+      </div>
+      <div class="summary-block next-step">
+        <span class="summary-label">Siguiente paso</span>
+        <strong>{{ form.controls.requiereCotizacion.value ? 'Revisión y cotización' : 'Buscar un técnico' }}</strong>
+        <small>{{ form.controls.requiereCotizacion.value ? 'Un trabajador revisará el caso antes de asignar al técnico.' : 'Podrás comparar técnicos por distancia, especialidad y valoración.' }}</small>
+      </div>
+      <div class="alert alert-info">
+        Tu dirección exacta se protege y solo se comparte con el técnico cuando acepta el servicio.
+      </div>
+    </aside>
+  </div>
+</section>

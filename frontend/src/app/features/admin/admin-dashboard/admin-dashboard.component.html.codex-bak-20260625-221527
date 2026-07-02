@@ -1,0 +1,98 @@
+<div class="stack gap-5">
+  <div class="card card-elevated welcome-card">
+    <div>
+      <span class="badge badge-info">Administrador</span>
+      <h1 style="margin-top: var(--sp-3)">Panel de administracion</h1>
+      <p style="margin:0">Gestiona postulaciones, perfiles y disponibilidad del modulo tecnico.</p>
+    </div>
+    <a routerLink="/app/admin/postulaciones" class="btn btn-accent">Ver postulaciones</a>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="card skeleton" style="height: 180px"></div>
+  } @else {
+    <section class="tech-metrics">
+      <article class="card tech-metric primary">
+        <span>Tecnicos registrados</span>
+        <strong>{{ resumen()?.totalTecnicos ?? 0 }}</strong>
+        <p>Perfiles creados en MS3</p>
+      </article>
+      <article class="card tech-metric success">
+        <span>Tecnicos activos</span>
+        <strong>{{ resumen()?.tecnicosActivos ?? 0 }}</strong>
+        <p>Disponibles para operar</p>
+      </article>
+      <article class="card tech-metric accent">
+        <span>Postulaciones pendientes</span>
+        <strong>{{ resumen()?.postulacionesPendientes ?? 0 }}</strong>
+        <p>Esperando revision</p>
+      </article>
+      <article class="card tech-metric warning">
+        <span>Postulaciones aprobadas</span>
+        <strong>{{ resumen()?.postulacionesAprobadas ?? 0 }}</strong>
+        <p>Convertidas en tecnico</p>
+      </article>
+    </section>
+
+    <section class="grid grid-3">
+      <a routerLink="/app/admin/postulaciones" class="card card-hover quick-link">
+        <span class="quick-icon">PO</span>
+        <h3>Postulaciones</h3>
+        <p>Revisa, aprueba o rechaza solicitudes para activar perfiles tecnicos.</p>
+      </a>
+      <a routerLink="/app/admin/catalogo" class="card card-hover quick-link">
+        <span class="quick-icon">CA</span>
+        <h3>Catalogo de servicios</h3>
+        <p>Crea categorias y servicios que usaran clientes y tecnicos.</p>
+      </a>
+      <app-pending-feature
+        titulo="Pagos y comisiones"
+        descripcion="Depende del contrato de MS6 y reglas de negocio de pagos."
+        endpoint="Pendiente fuera de MS3" />
+    </section>
+
+    <section class="card">
+      <div class="tech-section-head">
+        <div>
+          <span class="tech-source-note">Conectado a MS3</span>
+          <h2 style="margin-top: var(--sp-3)">Tecnicos recientes</h2>
+        </div>
+      </div>
+
+      @if (tecnicos().length === 0) {
+        <div class="tech-empty" style="min-height: 160px">
+          <span class="tech-empty-icon">0</span>
+          <div>
+            <h3>Aun no hay tecnicos activos</h3>
+            <p>Cuando apruebes postulaciones, los perfiles creados apareceran aqui.</p>
+          </div>
+        </div>
+      } @else {
+        <div class="tech-card-list" style="margin-top: var(--sp-4)">
+          @for (tecnico of tecnicos(); track tecnico.id) {
+            <article class="card card-hover tech-job-card" style="box-shadow: none">
+              <div>
+                <span class="badge" [class]="badgeActivo(tecnico)">
+                  {{ tecnico.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+                <h3 style="margin-top: var(--sp-3)">{{ tecnico.nombre }}</h3>
+                <p>{{ tecnico.email }}</p>
+                <div class="tech-card-meta">
+                  <span class="badge badge-neutral">ID {{ tecnico.id }}</span>
+                  <span class="badge badge-info">Ranking {{ tecnico.ranking }}</span>
+                  @if (tecnico.createdAt) {
+                    <span class="badge badge-neutral">{{ tecnico.createdAt | date:'shortDate' }}</span>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

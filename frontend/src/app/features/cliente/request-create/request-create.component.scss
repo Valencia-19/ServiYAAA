@@ -1,0 +1,169 @@
+.request-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 30px;
+  border: 0;
+  background: linear-gradient(135deg, #082b4d, #0f65ad);
+  color: #fff;
+}
+.request-hero h1 { margin: 7px 0; font-size: clamp(2rem, 4vw, 3rem); }
+.request-hero p { margin: 0; color: #d7ebff; }
+.request-hero .btn { border-color: rgba(255,255,255,.55); color: #fff; }
+.eyebrow { color: #79c7ff; font-size: .75rem; font-weight: 900; letter-spacing: .12em; }
+.eyebrow.dark { color: var(--c-primary-600); }
+.request-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.request-steps>div { display:flex;align-items:center;gap:12px;padding:15px 18px;border:1px solid var(--c-border);border-radius:18px;background:#fff; }
+.request-steps b { display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#eaf2fb;color:var(--c-primary-600); }
+.request-steps span { display:grid;gap:2px; }.request-steps small{color:var(--c-text-muted)}
+.request-steps .active { border-color:#9bcfff;box-shadow:0 8px 25px rgba(20,112,190,.12) }.request-steps .active b{background:var(--c-primary-600);color:#fff}
+
+.request-layout {
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 0.95fr);
+}
+
+.section-head {
+  margin-bottom: var(--sp-4);
+}
+
+.category-hint {
+  display: inline-flex;
+  margin-top: var(--sp-2);
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, #f8fbff, #eef6ff);
+  border: 1px solid #dbe8ff;
+  color: var(--c-text-muted);
+}
+
+.location-card {
+  margin-top: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-xl);
+  background: linear-gradient(180deg, #fbfcff, #eef6ff);
+}
+
+.location-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--sp-3);
+}
+
+.location-results {
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.location-message {
+  margin-top: var(--sp-3);
+  color: var(--c-text-muted);
+  font-size: 0.95rem;
+}
+
+.quick-location-results,
+.location-results {
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.quick-location-result,
+.location-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: #fff;
+  text-align: left;
+  transition: var(--transition);
+}
+
+.quick-location-result {
+  background: linear-gradient(180deg, #fffaf3, #fff);
+  border-color: #f0d9b5;
+}
+
+.quick-location-result:hover,
+.location-result:hover {
+  border-color: var(--c-primary-500);
+  box-shadow: 0 0 0 3px var(--c-primary-100);
+}
+
+.map-frame {
+  margin-top: var(--sp-4);
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--c-border);
+}
+
+.map-frame iframe {
+  width: 100%;
+  min-height: 280px;
+  border: 0;
+}
+
+.attachment-list {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+.attachment-item,
+.summary-block {
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--c-surface-sunken);
+}
+
+.summary-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  position: sticky;
+  top: calc(var(--topbar-h) + 20px);
+  align-self: start;
+}
+.next-step small { display:block;margin-top:7px;color:var(--c-text-muted);line-height:1.45; }
+
+.summary-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--c-text-faint);
+}
+
+.actions {
+  margin-top: var(--sp-5);
+}
+
+.skeleton-line {
+  height: 54px;
+}
+
+@media (max-width: 980px) {
+  .request-layout {
+    grid-template-columns: 1fr;
+  }
+  .summary-panel { position: static; }
+
+  .location-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .request-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .request-steps { grid-template-columns:1fr; }
+}

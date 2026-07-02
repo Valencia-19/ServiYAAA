@@ -1,0 +1,190 @@
+<section class="stack gap-5">
+  <div class="card card-elevated hero-card">
+    <div class="hero-copy">
+      <span class="badge badge-info">MS2 Cliente</span>
+      <h1>Perfil del cliente</h1>
+      <p>Administra tus datos personales, dirección principal y preferencias de contacto.</p>
+    </div>
+
+    <div class="hero-avatar">
+      @if (form.controls.fotoPerfilUrl.value) {
+        <img [src]="form.controls.fotoPerfilUrl.value" alt="Foto de perfil" />
+      } @else {
+        <span>{{ (form.controls.nombre.value || 'S').slice(0, 1).toUpperCase() }}</span>
+      }
+    </div>
+  </div>
+
+  <div class="grid layout-grid">
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <h2>Informacion personal</h2>
+          <p class="muted">Completa o edita los datos visibles de tu cuenta.</p>
+        </div>
+        <span class="badge badge-success">Perfil verificado</span>
+      </div>
+
+      @if (loading()) {
+        <div class="stack gap-3">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="email">Correo de acceso</label>
+              <input id="email" class="input" type="email" formControlName="email" readonly />
+              <span class="field-hint">Este correo se administra desde la seguridad de la cuenta.</span>
+            </div>
+            <div class="field"><label>Nombre para mostrar</label><input class="input" type="text" [value]="form.controls.nombre.value" readonly /></div>
+          </div>
+
+          <div class="grid grid-3">
+            <div class="field">
+              <label for="nombres">Nombres</label>
+              <input id="nombres" class="input" type="text" formControlName="nombres" />
+            </div>
+
+            <div class="field">
+              <label for="apellidos">Apellidos</label>
+              <input id="apellidos" class="input" type="text" formControlName="apellidos" />
+            </div>
+
+            <div class="field">
+              <label for="dni">DNI</label>
+              <input id="dni" class="input" type="text" formControlName="dni" />
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="telefono">Telefono</label>
+              <input id="telefono" class="input" type="text" formControlName="telefono" />
+            </div>
+
+            <div class="field">
+              <label for="emailContacto">Correo de contacto</label>
+              <input id="emailContacto" class="input" type="email" formControlName="emailContacto" />
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="fotoPerfilUrl">Foto de perfil URL</label>
+              <input id="fotoPerfilUrl" class="input" type="text" formControlName="fotoPerfilUrl" />
+            </div>
+
+            <div class="field">
+              <label>Estado del perfil</label>
+              <input class="input" type="text" [value]="profile()?.estadoPerfil || 'COMPLETO'" disabled />
+            </div>
+          </div>
+
+          <div class="field">
+              <label for="direccion">Dirección principal</label>
+            <input id="direccion" class="input" type="text" formControlName="direccion" />
+          </div>
+
+          <hr class="divider" />
+
+          <div class="section-head section-head-inline">
+            <div>
+              <h3>Ubicación de atención</h3>
+              <p class="muted">Estos datos se usan al crear solicitudes de servicio.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="alias">Nombre de la dirección</label>
+              <input id="alias" class="input" type="text" formControlName="alias" />
+              <span class="field-hint">Ejemplo: Casa, Trabajo o Departamento.</span>
+            </div>
+
+            <div class="field">
+                  <label for="direccionLinea">Dirección detallada</label>
+              <input id="direccionLinea" class="input" type="text" formControlName="direccionLinea" />
+            </div>
+          </div>
+
+          <div class="grid grid-3">
+            <div class="field">
+              <label for="referencia">Referencia</label>
+              <input id="referencia" class="input" type="text" formControlName="referencia" />
+            </div>
+
+            <div class="field">
+              <label for="distrito">Distrito</label>
+              <input id="distrito" class="input" type="text" formControlName="distrito" />
+            </div>
+
+            <div class="field">
+              <label for="provincia">Provincia</label>
+              <input id="provincia" class="input" type="text" formControlName="provincia" />
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="departamento">Departamento</label>
+              <input id="departamento" class="input" type="text" formControlName="departamento" />
+            </div>
+
+            <div class="field">
+              <label for="idioma">Idioma</label>
+              <select id="idioma" class="select" formControlName="idioma">
+                <option value="es">Espanol</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <label class="toggle-item">
+              <input type="checkbox" formControlName="notificacionesPush" />
+              <span>Recibir notificaciones</span>
+            </label>
+
+            <label class="toggle-item">
+              <input type="checkbox" formControlName="aceptaTerminos" />
+              <span>Acepta terminos y condiciones</span>
+            </label>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </div>
+        </form>
+      }
+    </article>
+
+    <aside class="card summary-card">
+      <h2>Resumen</h2>
+      <p class="muted">Vista rapida de los datos que se usaran para tus solicitudes.</p>
+
+      @if (profile(); as currentProfile) {
+        <div class="summary-item">
+          <span class="summary-label">Cliente</span>
+          <strong>{{ currentProfile.nombre }}</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Correo</span>
+          <strong>{{ currentProfile.email }}</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Contacto</span>
+          <strong>{{ currentProfile.telefono || 'Sin telefono' }}</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Dirección</span>
+          <strong>{{ currentProfile.direccion || 'Sin dirección' }}</strong>
+        </div>
+      }
+    </aside>
+  </div>
+</section>

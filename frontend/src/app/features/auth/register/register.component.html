@@ -1,0 +1,122 @@
+<app-auth-layout
+  visualMode="register"
+  eyebrow="Registro de usuario"
+  brandTitle="Unete a nuestra comunidad"
+  accentTitle="de profesionales"
+  brandText="Crea tu cuenta como cliente y, cuando estes listo, postula como tecnico para recibir solicitudes cerca de ti."
+  sceneTitle="Mas oportunidades"
+  sceneText="Clientes y tecnicos en una sola plataforma."
+  [benefits]="registerBenefits"
+>
+  <div class="auth-form-title">
+    <h1>Crear cuenta</h1>
+    <p class="muted">Te registraras como cliente de ServiYa.</p>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger" style="margin-bottom: var(--sp-4)">{{ errorMessage() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack" autocomplete="off">
+    <div class="field auth-field">
+      <label for="nombre">Nombre completo</label>
+      <span class="auth-field-icon auth-icon-user" aria-hidden="true"></span>
+      <input
+        id="nombre"
+        type="text"
+        class="input"
+        [class.is-invalid]="form.controls.nombre.invalid && form.controls.nombre.touched"
+        formControlName="nombre"
+        placeholder="Tu nombre y apellido"
+        autocomplete="name"
+      />
+    </div>
+
+    <div class="field auth-field">
+      <label for="email">Correo electronico</label>
+      <span class="auth-field-icon auth-icon-mail" aria-hidden="true"></span>
+      <input
+        id="email"
+        type="email"
+        class="input"
+        [class.is-invalid]="form.controls.email.invalid && form.controls.email.touched"
+        formControlName="email"
+        placeholder="tu@email.com"
+        autocomplete="new-email"
+      />
+      <span class="auth-field-end auth-icon-mail-end" aria-hidden="true"></span>
+      @if (form.controls.email.invalid && form.controls.email.touched) {
+        <span class="field-error">Ingresa un correo valido.</span>
+      }
+    </div>
+
+    <div class="field auth-field">
+      <label for="telefono">Telefono (opcional)</label>
+      <span class="auth-field-icon auth-icon-phone" aria-hidden="true"></span>
+      <input
+        id="telefono"
+        type="tel"
+        class="input"
+        [class.is-invalid]="form.controls.telefono.invalid && form.controls.telefono.touched"
+        formControlName="telefono"
+        placeholder="9XXXXXXXX"
+        autocomplete="tel"
+      />
+    </div>
+
+    <div class="field auth-field">
+      <label for="password">Contraseña</label>
+      <span class="auth-field-icon auth-icon-lock" aria-hidden="true"></span>
+      <input
+        id="password"
+        [type]="showPassword ? 'text' : 'password'"
+        class="input"
+        [class.is-invalid]="form.controls.password.invalid && form.controls.password.touched"
+        formControlName="password"
+        placeholder="Minimo 6 caracteres"
+        autocomplete="new-password"
+      />
+      <button type="button" class="auth-field-end password-toggle" (click)="showPassword = !showPassword"
+        [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+        {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+      </button>
+      @if (form.controls.password.invalid && form.controls.password.touched) {
+        <span class="field-error">La contraseña debe tener al menos 6 caracteres.</span>
+      }
+    </div>
+
+    <div class="field auth-field">
+      <label for="confirmPassword">Confirmar contraseña</label>
+      <span class="auth-field-icon auth-icon-lock" aria-hidden="true"></span>
+      <input
+        id="confirmPassword"
+        [type]="showConfirmPassword ? 'text' : 'password'"
+        class="input"
+        [class.is-invalid]="form.hasError('passwordMismatch') && form.controls.confirmPassword.touched"
+        formControlName="confirmPassword"
+        placeholder="Repite tu contraseña"
+        autocomplete="new-password"
+      />
+      <button type="button" class="auth-field-end password-toggle" (click)="showConfirmPassword = !showConfirmPassword"
+        [attr.aria-label]="showConfirmPassword ? 'Ocultar confirmación' : 'Mostrar confirmación'">
+        {{ showConfirmPassword ? 'Ocultar' : 'Mostrar' }}
+      </button>
+      @if (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched) {
+        <span class="field-error">Las contraseñas no coinciden.</span>
+      }
+    </div>
+
+    <label class="auth-check" style="margin: 0 0 18px">
+      <input type="checkbox" formControlName="acceptTerms" />
+      <span>Acepto los terminos y condiciones de ServiYa.</span>
+    </label>
+
+    <button type="submit" class="btn btn-accent btn-block" [disabled]="loading()">
+      {{ loading() ? 'Creando cuenta...' : 'Crear cuenta' }}
+    </button>
+  </form>
+
+  <p class="text-center" style="margin-top: var(--sp-5)">
+    ¿Ya tienes cuenta? <a routerLink="/login">Iniciar sesión</a>
+  </p>
+</app-auth-layout>

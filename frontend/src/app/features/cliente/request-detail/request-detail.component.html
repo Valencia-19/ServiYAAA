@@ -1,0 +1,211 @@
+<section class="stack gap-5">
+  <div class="row-between">
+    <div>
+      <a routerLink="/app/cliente/solicitudes" class="back-link">Volver a solicitudes</a>
+      <h1>Detalle de solicitud</h1>
+    </div>
+    @if (request(); as currentRequest) {
+      <span class="badge" [class]="statusTone(currentRequest.estado)">
+        {{ statusLabel(currentRequest.estado) }}
+      </span>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="card stack gap-3">
+      <div class="skeleton skeleton-line"></div>
+      <div class="skeleton skeleton-line"></div>
+      <div class="skeleton skeleton-line"></div>
+    </div>
+  } @else {
+    @if (request(); as currentRequest) {
+      @if (canSelectTechnician()) {
+        <div class="stack gap-5">
+          <div class="card">
+            <h2>Seleccionar Técnico para: {{ currentRequest.servicioNombre }}</h2>
+            <p class="muted mb-4">Detalle: {{ currentRequest.descripcion }}</p>
+
+            @if (buscandoCandidatos()) {
+              <div class="stack gap-3 mt-4">
+                <p class="muted">Buscando a los mejores técnicos cerca de ti...</p>
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line"></div>
+              </div>
+            } @else {
+              @if (candidatos().length > 0) {
+                <p class="muted">Técnicos disponibles cerca de tu ubicación:</p>
+                <div class="stack gap-3 mt-4">
+                  @for (candidato of candidatos(); track candidato.tecnicoId) {
+                    <div class="info-box row-between">
+                      <div>
+                        <strong>Técnico: {{ candidato.nombre || 'Cargando...' }}</strong>
+                        <div class="muted">Ranking: {{ candidato.scoreTotal | number:'1.1-2' }} ⭐</div>
+                        <div class="muted">Distancia: {{ candidato.distanciaKm | number:'1.1-2' }} km</div>
+                      </div>
+                      <button class="btn btn-success" 
+                              (click)="seleccionarTecnico(candidato.tecnicoId)" 
+                              [disabled]="asignandoTecnico()">
+                        {{ asignandoTecnico() ? 'Enviando...' : 'Elegir' }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="alert alert-warning mt-4">No se encontraron técnicos disponibles en tu zona.</div>
+              }
+            }
+          </div>
+
+          @if (canCancel()) {
+            <div class="card cancel-card" style="max-width: 600px;">
+              <h2>Cancelar solicitud</h2>
+              <p class="muted">Disponible solo si la solicitud aun no finaliza ni fue cancelada.</p>
+              <form [formGroup]="cancelForm" (ngSubmit)="cancel()">
+                <div class="field">
+                  <label for="motivo">Motivo</label>
+                  <textarea id="motivo" class="textarea" formControlName="motivo"></textarea>
+                </div>
+                <button class="btn btn-danger" type="submit" [disabled]="canceling()">
+                  {{ canceling() ? 'Cancelando...' : 'Cancelar solicitud' }}
+                </button>
+              </form>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="grid detail-layout">
+          <article class="card">
+            <div class="detail-card-head">
+              <div>
+                <span class="badge badge-info">{{ currentRequest.codigo }}</span>
+                <h2>{{ currentRequest.servicioNombre }}</h2>
+                <p>{{ currentRequest.descripcion }}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-2">
+              <div class="info-box">
+                <span class="info-label">Categoría</span>
+                <strong>{{ currentRequest.categoriaNombre }}</strong>
+              </div>
+              <div class="info-box">
+                <span class="info-label">Prioridad</span>
+                <strong>{{ currentRequest.prioridad }}</strong>
+              </div>
+              <div class="info-box">
+                <span class="info-label">Dirección</span>
+                <strong>{{ currentRequest.direccionTexto }}</strong>
+              </div>
+              <div class="info-box">
+                <span class="info-label">Referencia</span>
+                <strong>{{ currentRequest.referencia || 'Sin referencia' }}</strong>
+              </div>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="stack gap-4">
+              <div>
+                <h3>Historial de estados</h3>
+                <div class="timeline">
+                  @for (item of currentRequest.historial; track item.id) {
+                    <div class="timeline-item">
+                      <div class="timeline-dot"></div>
+                      <div class="timeline-body">
+                        <strong>{{ statusLabel(item.estadoNuevo) }}</strong>
+                        <span>{{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                        @if (item.motivo) {
+                          <p>{{ item.motivo }}</p>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div>
+                <h3>Archivos adjuntos</h3>
+                @if (currentRequest.archivos.length) {
+                  <div class="attachment-grid">
+                    @for (file of currentRequest.archivos; track file.nombre) {
+                      <div class="attachment-card">
+                        <strong>{{ file.nombre }}</strong>
+                        <span>{{ file.tipo }}</span>
+                        <span>{{ file.tamanoBytes }} bytes</span>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <div class="alert alert-warning">No hay evidencias adjuntas en esta solicitud.</div>
+                }
+              </div>
+            </div>
+          </article>
+
+          <aside class="stack gap-5">
+            <div class="card">
+              <h2>Estado actual</h2>
+              <div class="info-box">
+                <span class="info-label">Creada</span>
+                <strong>{{ currentRequest.createdAt | date: 'dd/MM/yyyy HH:mm' }}</strong>
+              </div>
+              <div class="info-box">
+                <span class="info-label">Programada</span>
+                <strong>{{ currentRequest.fechaProgramada ? (currentRequest.fechaProgramada | date: 'dd/MM/yyyy HH:mm') : 'Sin fecha' }}</strong>
+              </div>
+              <div class="info-box">
+                <span class="info-label">Técnico</span>
+                <strong>{{ currentRequest.tecnicoAsignadoId || 'Pendiente' }}</strong>
+              </div>
+            </div>
+
+            @if (!currentRequest.requiereCotizacion && currentRequest.estado === 'BUSCANDO_TECNICO') {
+              <a class="btn btn-primary" [routerLink]="['/app/cliente/solicitudes', currentRequest.id, 'buscar-tecnico']">Buscar y seleccionar técnico</a>
+            }
+
+            @if (currentRequest.tecnicoAsignadoId) {
+              <div class="card">
+                <h2>Reportar un problema</h2>
+                <p class="muted">Describe lo ocurrido. ServiYa conservará el reporte para revisión.</p>
+                @if (reportSent()) { <div class="alert alert-success">Reporte enviado correctamente.</div> }
+                <form [formGroup]="reportForm" (ngSubmit)="reportTechnician()">
+                  <div class="field">
+                    <label for="reportMotivo">Descripción del problema *</label>
+                    <textarea id="reportMotivo" class="textarea" formControlName="motivo"></textarea>
+                    @if (reportForm.controls.motivo.invalid && reportForm.controls.motivo.touched) {
+                      <span class="field-error">Describe el problema con al menos 10 caracteres.</span>
+                    }
+                  </div>
+                  <button class="btn btn-danger" type="submit" [disabled]="reporting()">{{ reporting() ? 'Enviando...' : 'Reportar técnico' }}</button>
+                </form>
+              </div>
+            }
+
+            @if (canCancel()) {
+              <div class="card cancel-card">
+                <h2>Cancelar solicitud</h2>
+                <p class="muted">Disponible solo si la solicitud aun no finaliza ni fue cancelada.</p>
+                <form [formGroup]="cancelForm" (ngSubmit)="cancel()">
+                  <div class="field">
+                    <label for="motivo">Motivo</label>
+                    <textarea id="motivo" class="textarea" formControlName="motivo"></textarea>
+                  </div>
+                  <button class="btn btn-danger" type="submit" [disabled]="canceling()">
+                    {{ canceling() ? 'Cancelando...' : 'Cancelar solicitud' }}
+                  </button>
+                </form>
+              </div>
+            } @else if (currentRequest.cancelacion) {
+              <div class="card">
+                <h2>Cancelacion registrada</h2>
+                <p><strong>Motivo:</strong> {{ currentRequest.cancelacion.motivo }}</p>
+                <p><strong>Fecha:</strong> {{ currentRequest.cancelacion.createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+              </div>
+            }
+          </aside>
+        </div>
+      }
+    }
+  }
+</section>

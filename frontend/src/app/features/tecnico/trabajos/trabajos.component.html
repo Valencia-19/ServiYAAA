@@ -1,0 +1,175 @@
+<div class="tech-page">
+  <section class="tech-hero">
+    <div>
+      <span class="tech-kicker">Operaciones</span>
+      <h1>Mis trabajos</h1>
+      <p>Consulta trabajos pendientes, en curso, finalizados y cancelados.</p>
+      <span class="tech-source-note">Conectado a MS5 asignaciones</span>
+    </div>
+  </section>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="card skeleton jobs-skeleton"></div>
+  } @else {
+    <section class="jobs-metrics card">
+      <article class="metric-item">
+        <span class="metric-icon metric-green">PE</span>
+        <div>
+          <strong>{{ metricas().pendientes }}</strong>
+          <span>Pendientes</span>
+          <small>Por iniciar</small>
+        </div>
+      </article>
+      <article class="metric-item">
+        <span class="metric-icon metric-blue">GO</span>
+        <div>
+          <strong>{{ metricas().enCurso }}</strong>
+          <span>En curso</span>
+          <small>En ejecucion</small>
+        </div>
+      </article>
+      <article class="metric-item">
+        <span class="metric-icon metric-purple">OK</span>
+        <div>
+          <strong>{{ metricas().finalizados }}</strong>
+          <span>Finalizados</span>
+          <small>Historial reciente</small>
+        </div>
+      </article>
+      <article class="metric-item">
+        <span class="metric-icon metric-orange">NO</span>
+        <div>
+          <strong>{{ metricas().cancelados }}</strong>
+          <span>Cancelados</span>
+          <small>Este mes</small>
+        </div>
+      </article>
+    </section>
+
+    <section class="jobs-layout">
+      <div class="jobs-main">
+        <section class="jobs-toolbar card">
+          <div class="filter-tabs" role="tablist" aria-label="Estados de trabajos">
+            @for (tab of tabs; track tab.estado) {
+              <button type="button" [class.active]="activeTab() === tab.estado" (click)="setTab(tab.estado)">
+                {{ tab.label }}
+              </button>
+            }
+          </div>
+          <div class="jobs-search">
+            <span>BU</span>
+            <input type="search" placeholder="Buscar trabajos..." (input)="actualizarBusqueda($event)" />
+          </div>
+        </section>
+
+        @if (trabajosFiltrados().length === 0) {
+          <div class="tech-empty jobs-empty">
+            <span class="tech-empty-icon">0</span>
+            <div>
+              <h2>No hay trabajos en este estado</h2>
+              <p>Cuando existan asignaciones reales para tu tecnico, se listaran aqui.</p>
+            </div>
+          </div>
+        } @else {
+          <section class="jobs-list">
+            @for (trabajo of trabajosFiltrados(); track trabajo.id) {
+              <article class="job-card card card-hover">
+                <div class="job-summary">
+                  <span class="job-icon" [class]="claseEstado(trabajo.estado)">{{ iconoTrabajo(trabajo.estado) }}</span>
+                  <div>
+                    <h2>Trabajo #{{ trabajo.id }}</h2>
+                    <p>Solicitud #{{ trabajo.solicitudId }} asignada al tecnico #{{ trabajo.tecnicoId }}.</p>
+                    <div class="job-tags">
+                      <span>Asignacion MS5</span>
+                      @if (trabajo.distanciaKm !== null) {
+                        <span>{{ trabajo.distanciaKm }} km</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div class="job-detail">
+                  <div>
+                    <span class="detail-label">Fecha</span>
+                    <strong>
+                      @if (trabajo.fechaAsignacion) {
+                        {{ trabajo.fechaAsignacion | date:'dd MMM yyyy, HH:mm' }}
+                      } @else {
+                        Sin fecha
+                      }
+                    </strong>
+                  </div>
+                  <div>
+                    <span class="detail-label">Score</span>
+                    <strong>
+                      @if (trabajo.rankingTecnico !== null) {
+                        {{ trabajo.rankingTecnico }}
+                      } @else {
+                        Pendiente
+                      }
+                    </strong>
+                  </div>
+                </div>
+
+                <div class="job-actions">
+                  <span class="job-status" [class]="claseEstado(trabajo.estado)">{{ estadoLegible(trabajo.estado) }}</span>
+                  <button type="button" class="btn btn-outline">Ver detalles</button>
+                </div>
+              </article>
+            }
+          </section>
+
+          <footer class="jobs-footer">
+            <span>Mostrando {{ trabajosFiltrados().length }} de {{ trabajos().length }} trabajos</span>
+          </footer>
+        }
+      </div>
+
+      <aside class="jobs-side">
+        <section class="side-card card">
+          <h2>Resumen de trabajos</h2>
+          <div
+            class="donut"
+            [class.donut-empty]="metricas().total === 0"
+            [style.--finalizados]="resumenGrafico().finalizados"
+            [style.--en-curso]="resumenGrafico().enCurso"
+            [style.--pendientes]="resumenGrafico().pendientes"
+            [style.--cancelados]="resumenGrafico().cancelados"
+          >
+            <strong>{{ metricas().total }}</strong>
+            <span>Total</span>
+          </div>
+          <div class="legend-list">
+            <span><i class="green"></i> Finalizados <strong>{{ metricas().finalizados }}</strong></span>
+            <span><i class="blue"></i> En curso <strong>{{ metricas().enCurso }}</strong></span>
+            <span><i class="orange"></i> Pendientes <strong>{{ metricas().pendientes }}</strong></span>
+            <span><i class="red"></i> Cancelados <strong>{{ metricas().cancelados }}</strong></span>
+          </div>
+        </section>
+
+        <section class="side-card card">
+          <h2>Actividad reciente</h2>
+          @if (actividadReciente().length === 0) {
+            <p class="side-muted">Aun no hay movimientos recientes.</p>
+          } @else {
+            <div class="activity-list">
+              @for (trabajo of actividadReciente(); track trabajo.id) {
+                <article>
+                  <span class="activity-dot" [class]="claseEstado(trabajo.estado)">{{ iconoTrabajo(trabajo.estado) }}</span>
+                  <div>
+                    <strong>Trabajo #{{ trabajo.id }}</strong>
+                    <small>{{ estadoLegible(trabajo.estado) }}</small>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      </aside>
+    </section>
+  }
+</div>

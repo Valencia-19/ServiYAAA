@@ -1,0 +1,3 @@
+ALTER TABLE notificaciones
+    ADD COLUMN prioridad VARCHAR(20) NOT NULL DEFAULT 'NORMAL',
+    ADD COLUMN accion_url VARCHAR(255) NULL;

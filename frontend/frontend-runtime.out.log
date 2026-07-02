@@ -1,0 +1,246 @@
+
+> serviya-frontend@1.0.0 start
+> ng serve
+
+Initial chunk files                        | Names                          |  Raw size
+polyfills.js                               | polyfills                      |  88.09 kB | 
+styles.css                                 | styles                         |  20.04 kB | 
+main.js                                    | main                           |  17.36 kB | 
+chunk-56YITLOI.js                          | -                              |   8.34 kB | 
+chunk-IY42PSZZ.js                          | -                              | 951 bytes | 
+chunk-SHAOKUVO.js                          | -                              | 938 bytes | 
+chunk-BIXXK4HY.js                          | -                              | 432 bytes | 
+chunk-OPNGQ4Q6.js                          | -                              | 173 bytes | 
+
+                                           | Initial total                  | 136.27 kB
+
+Lazy chunk files                           | Names                          |  Raw size
+finanzas.component-PJVMMRTT.js             | finanzas-component             |  69.16 kB | 
+especialidades.component-SOJOY2LS.js       | especialidades-component       |  56.41 kB | 
+postular.component-TBLZBNUB.js             | postular-component             |  55.35 kB | 
+mi-perfil.component-ODPJQHII.js            | mi-perfil-component            |  47.50 kB | 
+request-create.component-4YQMKH5J.js       | request-create-component       |  41.64 kB | 
+trabajador-dashboard.component-C7QCEX7H.js | trabajador-dashboard-component |  41.17 kB | 
+disponibilidad.component-6A53TO5U.js       | disponibilidad-component       |  39.92 kB | 
+catalogo-servicios.component-H3WQ2G57.js   | catalogo-servicios-component   |  39.29 kB | 
+ofertas.component-CNDKPJLL.js              | ofertas-component              |  33.83 kB | 
+ubicacion.component-MJ54RRY7.js            | ubicacion-component            |  33.42 kB | 
+request-detail.component-HKULMQ67.js       | request-detail-component       |  32.99 kB | 
+tecnico-dashboard.component-IBXHROUH.js    | tecnico-dashboard-component    |  32.85 kB | 
+chunk-VXWGR6Y6.js                          | -                              |  32.36 kB | 
+trabajos.component-XZL4VID6.js             | trabajos-component             |  32.16 kB | 
+estado-postulacion.component-5NJIR3WV.js   | estado-postulacion-component   |  28.73 kB | 
+...and 27 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [20.212 seconds]
+
+Watch mode enabled. Watching for file changes...
+  ➜  Local:   http://localhost:4200/
+Initial chunk files                        | Names                          | Raw size
+main.js                                    | main                           | 17.36 kB | 
+
+Lazy chunk files                           | Names                          | Raw size
+finanzas.component-5PNUAYKN.js             | finanzas-component             | 69.16 kB | 
+trabajador-dashboard.component-WGKNATWX.js | trabajador-dashboard-component | 41.17 kB | 
+chunk-YLNK5A64.js                          | -                              |  1.79 kB | 
+
+Application bundle generation complete. [1.772 seconds]
+
+Page reload sent to client(s).
+Application bundle generation failed. [0.829 seconds]
+
+Initial chunk files                        | Names                          |  Raw size
+polyfills.js                               | polyfills                      |  88.09 kB | 
+styles.css                                 | styles                         |  20.04 kB | 
+main.js                                    | main                           |  17.36 kB | 
+chunk-56YITLOI.js                          | -                              |   8.34 kB | 
+chunk-IY42PSZZ.js                          | -                              | 951 bytes | 
+chunk-SHAOKUVO.js                          | -                              | 938 bytes | 
+chunk-BIXXK4HY.js                          | -                              | 432 bytes | 
+chunk-OPNGQ4Q6.js                          | -                              | 173 bytes | 
+
+                                           | Initial total                  | 136.27 kB
+
+Lazy chunk files                           | Names                          |  Raw size
+finanzas.component-LMCVUDYN.js             | finanzas-component             |  72.42 kB | 
+especialidades.component-SOJOY2LS.js       | especialidades-component       |  56.41 kB | 
+postular.component-TBLZBNUB.js             | postular-component             |  55.35 kB | 
+mi-perfil.component-ODPJQHII.js            | mi-perfil-component            |  47.50 kB | 
+request-create.component-4YQMKH5J.js       | request-create-component       |  41.64 kB | 
+trabajador-dashboard.component-WGKNATWX.js | trabajador-dashboard-component |  41.17 kB | 
+disponibilidad.component-6A53TO5U.js       | disponibilidad-component       |  39.92 kB | 
+catalogo-servicios.component-H3WQ2G57.js   | catalogo-servicios-component   |  39.29 kB | 
+ofertas.component-CNDKPJLL.js              | ofertas-component              |  33.83 kB | 
+ubicacion.component-MJ54RRY7.js            | ubicacion-component            |  33.42 kB | 
+request-detail.component-HKULMQ67.js       | request-detail-component       |  32.99 kB | 
+tecnico-dashboard.component-IBXHROUH.js    | tecnico-dashboard-component    |  32.85 kB | 
+chunk-VXWGR6Y6.js                          | -                              |  32.36 kB | 
+trabajos.component-XZL4VID6.js             | trabajos-component             |  32.16 kB | 
+estado-postulacion.component-5NJIR3WV.js   | estado-postulacion-component   |  28.73 kB | 
+...and 27 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [0.599 seconds]
+
+Page reload sent to client(s).
+Initial chunk files            | Names              | Raw size
+main.js                        | main               | 17.36 kB | 
+
+Lazy chunk files               | Names              | Raw size
+finanzas.component-GDDT4QQ5.js | finanzas-component | 72.46 kB | 
+
+Application bundle generation complete. [1.434 seconds]
+
+Page reload sent to client(s).
+Initial chunk files                        | Names                          | Raw size
+main.js                                    | main                           | 17.36 kB | 
+
+Lazy chunk files                           | Names                          | Raw size
+trabajador-dashboard.component-G4MM6JGF.js | trabajador-dashboard-component | 41.17 kB | 
+ofertas.component-4WXKDK73.js              | ofertas-component              | 33.83 kB | 
+request-detail.component-TF6CKEPA.js       | request-detail-component       | 32.99 kB | 
+tecnico-dashboard.component-6MXTYSKZ.js    | tecnico-dashboard-component    | 32.85 kB | 
+trabajos.component-265KFFNU.js             | trabajos-component             | 32.16 kB | 
+tecnico-search.component-YUP3TB53.js       | tecnico-search-component       | 24.59 kB | 
+chunk-MVWF5HEC.js                          | -                              |  3.24 kB | 
+
+Application bundle generation complete. [2.586 seconds]
+
+Page reload sent to client(s).
+Initial chunk files           | Names             | Raw size
+main.js                       | main              | 17.36 kB | 
+
+Lazy chunk files              | Names             | Raw size
+ofertas.component-HC7QMPYI.js | ofertas-component | 34.50 kB | 
+
+Application bundle generation complete. [0.326 seconds]
+
+Page reload sent to client(s).
+Initial chunk files           | Names             | Raw size
+main.js                       | main              | 17.36 kB | 
+
+Lazy chunk files              | Names             | Raw size
+ofertas.component-HLVMYQ35.js | ofertas-component | 45.58 kB | 
+
+Application bundle generation complete. [0.961 seconds]
+
+Page reload sent to client(s).
+Initial chunk files           | Names             | Raw size
+main.js                       | main              | 17.36 kB | 
+
+Lazy chunk files              | Names             | Raw size
+ofertas.component-CC5QHPR4.js | ofertas-component | 48.07 kB | 
+
+Application bundle generation complete. [2.081 seconds]
+
+Page reload sent to client(s).
+Initial chunk files                        | Names                          | Raw size
+main.js                                    | main                           | 17.36 kB | 
+
+Lazy chunk files                           | Names                          | Raw size
+finanzas.component-OIAFOSIK.js             | finanzas-component             | 72.46 kB | 
+trabajador-dashboard.component-6EJVX6FW.js | trabajador-dashboard-component | 41.17 kB | 
+chunk-GGXSZBH3.js                          | -                              |  2.64 kB | 
+
+Application bundle generation complete. [2.816 seconds]
+
+Page reload sent to client(s).
+Initial chunk files                        | Names                          | Raw size
+main.js                                    | main                           | 17.36 kB | 
+
+Lazy chunk files                           | Names                          | Raw size
+finanzas.component-UTT4YLV3.js             | finanzas-component             | 72.46 kB | 
+trabajador-dashboard.component-SCSB2ZM5.js | trabajador-dashboard-component | 41.17 kB | 
+chunk-4Z5GCZNG.js                          | -                              |  2.79 kB | 
+
+Application bundle generation complete. [0.376 seconds]
+
+Page reload sent to client(s).
+Application bundle generation failed. [0.819 seconds]
+
+Application bundle generation failed. [0.644 seconds]
+
+Application bundle generation failed. [0.623 seconds]
+
+Application bundle generation failed. [0.686 seconds]
+
+Initial chunk files                        | Names                          |  Raw size
+polyfills.js                               | polyfills                      |  88.09 kB | 
+styles.css                                 | styles                         |  20.04 kB | 
+main.js                                    | main                           |  17.76 kB | 
+chunk-56YITLOI.js                          | -                              |   8.34 kB | 
+chunk-IY42PSZZ.js                          | -                              | 951 bytes | 
+chunk-SHAOKUVO.js                          | -                              | 938 bytes | 
+chunk-BIXXK4HY.js                          | -                              | 432 bytes | 
+chunk-OPNGQ4Q6.js                          | -                              | 173 bytes | 
+
+                                           | Initial total                  | 136.67 kB
+
+Lazy chunk files                           | Names                          |  Raw size
+finanzas.component-FGG27U6Y.js             | finanzas-component             |  72.48 kB | 
+especialidades.component-SOJOY2LS.js       | especialidades-component       |  56.41 kB | 
+postular.component-TBLZBNUB.js             | postular-component             |  55.35 kB | 
+ofertas.component-CC5QHPR4.js              | ofertas-component              |  48.07 kB | 
+mi-perfil.component-ODPJQHII.js            | mi-perfil-component            |  47.50 kB | 
+request-create.component-4FOF2UGZ.js       | request-create-component       |  46.01 kB | 
+trabajador-dashboard.component-SCSB2ZM5.js | trabajador-dashboard-component |  41.17 kB | 
+disponibilidad.component-6A53TO5U.js       | disponibilidad-component       |  39.92 kB | 
+catalogo-servicios.component-H3WQ2G57.js   | catalogo-servicios-component   |  39.29 kB | 
+ubicacion.component-MJ54RRY7.js            | ubicacion-component            |  33.42 kB | 
+request-detail.component-TF6CKEPA.js       | request-detail-component       |  32.99 kB | 
+tecnico-dashboard.component-6MXTYSKZ.js    | tecnico-dashboard-component    |  32.85 kB | 
+chunk-VXWGR6Y6.js                          | -                              |  32.36 kB | 
+trabajos.component-265KFFNU.js             | trabajos-component             |  32.16 kB | 
+estado-postulacion.component-5NJIR3WV.js   | estado-postulacion-component   |  28.73 kB | 
+...and 29 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [1.086 seconds]
+
+Page reload sent to client(s).
+Application bundle generation failed. [1.376 seconds]
+
+Application bundle generation failed. [0.296 seconds]
+
+Application bundle generation failed. [0.239 seconds]
+
+Initial chunk files                        | Names                          |  Raw size
+polyfills.js                               | polyfills                      |  88.09 kB | 
+styles.css                                 | styles                         |  20.04 kB | 
+main.js                                    | main                           |  17.76 kB | 
+chunk-56YITLOI.js                          | -                              |   8.34 kB | 
+chunk-IY42PSZZ.js                          | -                              | 951 bytes | 
+chunk-SHAOKUVO.js                          | -                              | 938 bytes | 
+chunk-BIXXK4HY.js                          | -                              | 432 bytes | 
+chunk-OPNGQ4Q6.js                          | -                              | 173 bytes | 
+
+                                           | Initial total                  | 136.67 kB
+
+Lazy chunk files                           | Names                          |  Raw size
+finanzas.component-EG4Y54NM.js             | finanzas-component             |  72.48 kB | 
+especialidades.component-SOJOY2LS.js       | especialidades-component       |  56.41 kB | 
+postular.component-TBLZBNUB.js             | postular-component             |  55.35 kB | 
+ofertas.component-CC5QHPR4.js              | ofertas-component              |  48.07 kB | 
+mi-perfil.component-ODPJQHII.js            | mi-perfil-component            |  47.50 kB | 
+request-create.component-4FOF2UGZ.js       | request-create-component       |  46.01 kB | 
+trabajador-dashboard.component-H2H5QFSE.js | trabajador-dashboard-component |  41.17 kB | 
+disponibilidad.component-6A53TO5U.js       | disponibilidad-component       |  39.92 kB | 
+catalogo-servicios.component-H3WQ2G57.js   | catalogo-servicios-component   |  39.29 kB | 
+ubicacion.component-MJ54RRY7.js            | ubicacion-component            |  33.42 kB | 
+request-detail.component-TF6CKEPA.js       | request-detail-component       |  32.99 kB | 
+tecnico-dashboard.component-6MXTYSKZ.js    | tecnico-dashboard-component    |  32.85 kB | 
+chunk-VXWGR6Y6.js                          | -                              |  32.36 kB | 
+trabajos.component-265KFFNU.js             | trabajos-component             |  32.16 kB | 
+estado-postulacion.component-5NJIR3WV.js   | estado-postulacion-component   |  28.73 kB | 
+...and 29 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [0.488 seconds]
+
+Page reload sent to client(s).
+Initial chunk files            | Names              | Raw size
+main.js                        | main               | 17.76 kB | 
+
+Lazy chunk files               | Names              | Raw size
+finanzas.component-BHKNNEOP.js | finanzas-component | 72.60 kB | 
+
+Application bundle generation complete. [0.873 seconds]
+
+Page reload sent to client(s).

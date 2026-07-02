@@ -1,0 +1,222 @@
+<div class="tech-page">
+  <section class="tech-hero">
+    <div>
+      <span class="tech-kicker">Oportunidades</span>
+      <h1>Ofertas de trabajo</h1>
+      <p>Revisa solicitudes compatibles con tu perfil y responde rápido para ganar el servicio.</p>
+      <span class="tech-source-note">Conectado a MS5 asignaciones</span>
+    </div>
+  </section>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="card skeleton offers-skeleton"></div>
+  } @else {
+    @if (evaluaciones().length) {
+      <section class="card">
+        <h2>Ofertas para evaluar una cotización</h2>
+        <p>Estas evaluaciones no te asignan automáticamente como técnico ejecutor.</p>
+        <div class="stack gap-3">
+          @for (evaluacion of evaluaciones(); track evaluacion.id) {
+            <div class="info-box row-between">
+              <div><strong>Solicitud #{{ evaluacion.solicitudId }}</strong><p>{{ evaluacion.tipo }} · {{ evaluacion.estado }}</p></div>
+              @if (evaluacion.estado === 'ENVIADA') {
+                <div class="row gap-2">
+                  <button class="btn btn-primary" type="button" [disabled]="processingOfertaId() === evaluacion.id" (click)="responderEvaluacion(evaluacion, true)">Aceptar evaluación</button>
+                  <button class="btn btn-danger" type="button" [disabled]="processingOfertaId() === evaluacion.id" (click)="responderEvaluacion(evaluacion, false)">Rechazar</button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    }
+    <section class="offers-metrics card">
+      <article class="metric-item">
+        <span class="metric-icon metric-blue">OF</span>
+        <div>
+          <strong>{{ estadisticas().nuevas }}</strong>
+          <span>Nuevas ofertas</span>
+          <small>Sin revisar</small>
+        </div>
+      </article>
+      <article class="metric-item">
+        <span class="metric-icon metric-orange">RV</span>
+        <div>
+          <strong>{{ estadisticas().porRevisar }}</strong>
+          <span>Por revisar</span>
+          <small>Requieren tu atención</small>
+        </div>
+      </article>
+      <article class="metric-item">
+        <span class="metric-icon metric-green">OK</span>
+        <div>
+          <strong>{{ estadisticas().respondidas }}</strong>
+          <span>Respondidas</span>
+          <small>Con respuesta enviada</small>
+        </div>
+      </article>
+      <article class="metric-item">
+        <span class="metric-icon metric-purple">TR</span>
+        <div>
+          <strong>{{ estadisticas().asignadas }}</strong>
+          <span>Asignadas</span>
+          <small>Trabajos confirmados</small>
+        </div>
+      </article>
+    </section>
+
+    <section class="offers-toolbar card">
+      <div class="filter-tabs" role="tablist" aria-label="Filtros de ofertas">
+        <button type="button" [class.active]="filtroActivo() === 'TODAS'" (click)="setFiltro('TODAS')">Todas</button>
+        <button type="button" [class.active]="filtroActivo() === 'NUEVAS'" (click)="setFiltro('NUEVAS')">
+          Nuevas <span class="tab-dot dot-blue"></span>
+        </button>
+        <button type="button" [class.active]="filtroActivo() === 'RESPONDIDAS'" (click)="setFiltro('RESPONDIDAS')">
+          Respondidas <span class="tab-dot dot-green"></span>
+        </button>
+        <button type="button" [class.active]="filtroActivo() === 'ASIGNADAS'" (click)="setFiltro('ASIGNADAS')">
+          Asignadas <span class="tab-dot dot-purple"></span>
+        </button>
+        <button type="button" [class.active]="filtroActivo() === 'RECHAZADAS'" (click)="setFiltro('RECHAZADAS')">
+          Rechazadas <span class="tab-dot dot-red"></span>
+        </button>
+      </div>
+      <div class="offers-search">
+        <span>BU</span>
+        <input type="search" placeholder="Buscar por solicitud, oferta o estado..." (input)="actualizarBusqueda($event)" />
+      </div>
+    </section>
+
+    @if (ofertasFiltradas().length === 0) {
+      <div class="tech-empty offers-empty">
+        <span class="tech-empty-icon">0</span>
+        <div>
+          <h2>No tienes ofertas nuevas</h2>
+          <p>Cuando MS5 cree ofertas para tu perfil técnico aparecerán aquí.</p>
+        </div>
+      </div>
+    } @else {
+      <section class="offers-list">
+        @for (oferta of ofertasFiltradas(); track oferta.id) {
+          <article class="offer-card card card-hover">
+            <div class="offer-main">
+              <span class="offer-status" [class]="claseEstado(oferta.estado)">{{ estadoLegible(oferta.estado) }}</span>
+              <div>
+                <h2>Solicitud #{{ oferta.solicitudId }}</h2>
+                <p>Oferta real emitida por MS5 para tu perfil técnico.</p>
+              </div>
+              <div class="offer-meta">
+                <span><strong>Oferta:</strong> #{{ oferta.id }}</span>
+                <span><strong>Técnico:</strong> #{{ oferta.tecnicoId }}</span>
+                @if (oferta.enviadaAt) {
+                  <span><strong>Publicada:</strong> {{ oferta.enviadaAt | date:'mediumDate' }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="offer-detail">
+              <div>
+                <span class="detail-label">Presupuesto</span>
+                <strong>Por confirmar</strong>
+                <small>Pendiente de MS5/MS4</small>
+              </div>
+              <div>
+                <span class="detail-label">Fecha límite</span>
+                <strong>
+                  @if (oferta.enviadaAt) {
+                    {{ oferta.enviadaAt | date:'dd MMM yyyy, HH:mm' }}
+                  } @else {
+                    No registrada
+                  }
+                </strong>
+                <small>Responder lo antes posible</small>
+              </div>
+            </div>
+
+            <div class="offer-actions">
+              <span class="priority" [class.priority-hot]="oferta.estado === 'ENVIADA'">{{ prioridadOferta(oferta) }}</span>
+              <button type="button" class="btn btn-primary" (click)="verDetalles(oferta)" [disabled]="cargandoDetalle()">{{ cargandoDetalle() ? 'Cargando...' : 'Ver detalles' }}</button>
+              @if (oferta.estado === 'ENVIADA') {
+                <div class="response-actions">
+                  <button
+                    type="button"
+                    class="btn btn-outline"
+                    [disabled]="processingOfertaId() === oferta.id"
+                    (click)="aceptar(oferta)">
+                    Aceptar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    [disabled]="processingOfertaId() === oferta.id"
+                    (click)="rechazar(oferta)">
+                    Rechazar
+                  </button>
+                </div>
+              } @else {
+                <span class="answered-at">
+                  @if (oferta.respondidaAt) {
+                    Respondida {{ oferta.respondidaAt | date:'short' }}
+                  } @else {
+                    Estado actualizado
+                  }
+                </span>
+              }
+            </div>
+          </article>
+        }
+      </section>
+
+      <footer class="offers-footer">
+        <span>Mostrando {{ ofertasFiltradas().length }} de {{ ofertas().length }} ofertas</span>
+      </footer>
+    }
+  }
+</div>
+
+@if (detalle(); as item) {
+  <div class="offer-modal-backdrop" (click)="cerrarDetalle()">
+    <article class="offer-modal" (click)="$event.stopPropagation()">
+      <header class="offer-modal-head">
+        <div><span>Oferta #{{ item.ofertaId }}</span><h2>{{ item.servicioNombre || 'Servicio técnico' }}</h2><p>Solicitud #{{ item.solicitudId }} · {{ item.categoriaNombre || 'Sin categoría' }}</p></div>
+        <button type="button" class="modal-close" aria-label="Cerrar" (click)="cerrarDetalle()">×</button>
+      </header>
+
+      <section class="problem-box"><span>Descripción enviada por el cliente</span><p>{{ item.descripcionProblema || 'Sin descripción adicional.' }}</p></section>
+
+      @if (item.cotizacionId) {
+        <section class="problem-box"><span>Cotización aceptada por el cliente · versión {{ item.cotizacionVersion }}</span><p>{{ item.alcanceCotizacion }}</p><strong>{{ item.monedaCotizacion || 'PEN' }} {{ item.totalCotizacion | number:'1.2-2' }} · {{ item.modalidadPrecio }}</strong></section>
+      }
+
+      <div class="offer-detail-grid">
+        <div><span>Prioridad</span><strong>{{ item.prioridad || 'NORMAL' }}</strong></div>
+        <div><span>Presupuesto referencial</span><strong>{{ item.presupuestoCliente != null ? ('S/ ' + (item.presupuestoCliente | number:'1.2-2')) : 'No indicado' }}</strong></div>
+        <div><span>Fecha programada</span><strong>{{ item.fechaProgramada ? (item.fechaProgramada | date:'dd/MM/yyyy HH:mm') : 'Por coordinar' }}</strong></div>
+        <div><span>Distancia aproximada</span><strong>{{ item.distanciaKm != null ? ((item.distanciaKm | number:'1.1-1') + ' km') : 'No disponible' }}</strong></div>
+      </div>
+
+      <section class="location-box">
+        <h3>Ubicación del servicio</h3>
+        @if (item.ubicacionExactaDisponible) {
+          <p><strong>{{ item.direccionTexto }}</strong></p><p>{{ item.referencia || 'Sin referencia adicional' }}</p>
+          @if (item.lat != null && item.lng != null) { <a class="btn btn-outline" target="_blank" rel="noopener" [href]="'https://www.google.com/maps?q=' + item.lat + ',' + item.lng">Abrir ubicación</a> }
+        } @else {
+          <div class="privacy-note">La dirección exacta y la referencia estarán disponibles después de aceptar la oferta.</div>
+        }
+      </section>
+
+      <section>
+        <h3>Archivos y evidencias</h3>
+        @if (item.archivos.length) {
+          <div class="offer-files">@for (archivo of item.archivos; track archivo.id) {<div><strong>{{ archivo.nombre }}</strong><span>{{ archivo.tipo }}</span>@if (archivo.descripcion) {<small>{{ archivo.descripcion }}</small>}@if (esEnlaceDisponible(archivo.archivoUrl)) {<button type="button" class="btn btn-outline btn-sm" (click)="abrirEvidencia(archivo.archivoUrl)">Abrir archivo</button>} @else {<small>El archivo anterior no se almacenó en el servidor.</small>}</div>}</div>
+        } @else { <p class="muted">El cliente no adjuntó archivos.</p> }
+      </section>
+
+      <footer class="modal-actions"><button type="button" class="btn btn-outline" (click)="cerrarDetalle()">Cerrar</button></footer>
+    </article>
+  </div>
+}

@@ -1,0 +1,289 @@
+<div class="tech-page specialties-page">
+  <section class="tech-hero specialties-head">
+    <div>
+      <span class="tech-kicker">Servicios habilitados</span>
+      <h1>Especialidades</h1>
+      <p>Gestiona las categorías y servicios donde estás especializado para recibir mejores ofertas.</p>
+      <span class="tech-source-note">Backend MS3 + catálogo MS4 conectado</span>
+    </div>
+    <div class="tech-hero-actions head-actions">
+      <button type="button" class="btn btn-outline" (click)="focusCatalogo()">Catálogo de servicios</button>
+      <button type="button" class="btn btn-primary" (click)="abrirFormulario()">+ Agregar especialidad</button>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="grid grid-4 stats-grid">
+      <div class="card skeleton stat-card"></div>
+      <div class="card skeleton stat-card"></div>
+      <div class="card skeleton stat-card"></div>
+      <div class="card skeleton stat-card"></div>
+    </div>
+  } @else if (!errorMessage()) {
+    <section class="stats-strip" aria-label="Resumen de especialidades">
+      <article class="stat-card">
+        <span class="stat-icon primary">ES</span>
+        <div>
+          <strong>{{ especialidades().length }}</strong>
+          <span>Especialidades registradas</span>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon success">OK</span>
+        <div>
+          <strong>{{ totalActivas() }}</strong>
+          <span>Activas para recibir ofertas</span>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon warning">RV</span>
+        <div>
+          <strong>{{ totalInactivas() }}</strong>
+          <span>En revisión o inactivas</span>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon accent">XP</span>
+        <div>
+          <strong>{{ experienciaPromedio() }}</strong>
+          <span>Años de experiencia promedio</span>
+        </div>
+      </article>
+    </section>
+  }
+
+  <section class="specialties-layout">
+    <main class="specialties-main">
+      @if (mostrarFormulario()) {
+        <article #formCard class="card card-elevated add-specialty-card">
+          <div class="form-head">
+            <div>
+              <span class="section-icon">+</span>
+              <h2>Agregar especialidad</h2>
+              <p>Elige una categoría creada por el administrador y marca uno o varios servicios que puedes atender.</p>
+            </div>
+            <div class="form-head-actions">
+              <span class="badge badge-info">MS4 catálogo</span>
+              <span class="badge badge-success">MS3 guarda</span>
+              @if (especialidades().length > 0) {
+                <button type="button" class="icon-btn" (click)="cerrarFormulario()">Cerrar</button>
+              }
+            </div>
+          </div>
+
+          <form [formGroup]="form" (ngSubmit)="agregar()" class="esp-form">
+            <div class="field category-field">
+              <label for="categoriaCodigo">Categoría *</label>
+              <select id="categoriaCodigo" class="input" formControlName="categoriaCodigo" [disabled]="catalogLoading()">
+                <option value="">Selecciona una categoría</option>
+                @for (categoria of categorias(); track categoria.id) {
+                  <option [value]="categoria.codigo">{{ categoria.nombre }}</option>
+                }
+              </select>
+              @if (catalogLoading()) {
+                <small class="field-hint">Cargando catálogo...</small>
+              } @else if (catalogError()) {
+                <small class="field-error">{{ catalogError() }}</small>
+              } @else if (categorias().length === 0) {
+                <small class="field-error">No hay categorías activas. Pide al admin crear el catálogo.</small>
+              } @else if (form.controls.categoriaCodigo.invalid && form.controls.categoriaCodigo.touched) {
+                <small class="field-error">Selecciona una categoría válida.</small>
+              }
+            </div>
+
+            <div class="field years-field">
+              <label for="experienciaAnios">Años de experiencia</label>
+              <input id="experienciaAnios" type="number" min="0" max="60" class="input" formControlName="experienciaAnios" />
+            </div>
+
+            <div class="field">
+              <label for="modalidadPrecio">Forma de cobro *</label>
+              <select id="modalidadPrecio" class="select" formControlName="modalidadPrecio">
+                <option value="FIJO">Precio fijo</option><option value="HORA">Por hora</option>
+                <option value="UNIDAD">Por unidad</option><option value="METRO">Por metro</option>
+                <option value="COTIZACION">Requiere cotización</option>
+              </select>
+            </div>
+            <div class="field"><label for="precioDesde">Precio desde (S/) *</label><input id="precioDesde" class="input" type="number" min="0" step="0.01" formControlName="precioDesde" /></div>
+            <div class="field"><label for="tarifaVisita">Tarifa de visita (S/)</label><input id="tarifaVisita" class="input" type="number" min="0" step="0.01" formControlName="tarifaVisita" /></div>
+
+            <div class="field services-field">
+              <label>Servicios especificos</label>
+              @if (!categoriaSeleccionada()) {
+                <div class="service-empty">Selecciona una categoría para ver sus servicios.</div>
+              } @else if (serviciosDisponibles().length === 0) {
+                <div class="service-empty">Esta categoría aún no tiene servicios activos. Se guardará como servicio general.</div>
+              } @else {
+                <div class="service-check-grid">
+                  @for (servicio of serviciosDisponibles(); track servicio.id) {
+                    <label class="service-check" [class.selected]="servicioEstaSeleccionado(servicio.codigo)">
+                      <input
+                        type="checkbox"
+                        [checked]="servicioEstaSeleccionado(servicio.codigo)"
+                        (change)="toggleServicio(servicio.codigo)"
+                      />
+                      <span class="service-check-icon">{{ iconoCategoria(categoriaSeleccionada()!.codigo) }}</span>
+                      <span>
+                        <strong>{{ servicio.nombre }}</strong>
+                        <small>{{ servicio.descripcion || servicio.codigo }}</small>
+                      </span>
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-outline" (click)="limpiar()">Limpiar</button>
+              <button type="submit" class="btn btn-primary" [disabled]="saving() || catalogLoading() || categorias().length === 0">
+                {{ saving() ? 'Guardando...' : 'Guardar especialidades' }}
+              </button>
+            </div>
+          </form>
+        </article>
+      }
+
+      @if (loading()) {
+        <div class="card skeleton list-skeleton"></div>
+      } @else if (errorMessage()) {
+        <div class="tech-empty">
+          <span class="tech-empty-icon">!</span>
+          <div>
+            <h2>Aún no tienes perfil técnico activo</h2>
+            <p>Completa tu postulación antes de registrar especialidades.</p>
+            <small class="muted">{{ errorMessage() }}</small>
+          </div>
+          <a routerLink="/app/estado-postulacion" class="btn btn-primary">Ir a mi postulacion</a>
+        </div>
+      } @else {
+        <article class="card card-elevated specialties-list-card">
+          <div class="list-head">
+            <div>
+              <h2>Mis especialidades</h2>
+              <p>Estas especialidades ayudan al sistema de asignaciones y ofertas a encontrarte.</p>
+            </div>
+            <span class="badge badge-neutral">{{ especialidades().length }} registro(s)</span>
+          </div>
+
+          @if (especialidades().length === 0) {
+            <div class="empty-specialties">
+              <span class="empty-badge">+</span>
+              <h3>Aun no tienes especialidades</h3>
+              <p>Elige una categoría del catálogo y marca los servicios que puedes atender.</p>
+            </div>
+          } @else {
+            <div class="specialty-table">
+              @for (esp of especialidades(); track esp.id) {
+                <article class="specialty-row">
+                  <div class="specialty-title">
+                    <span class="specialty-icon">{{ iconoCategoria(esp.categoriaCodigo) }}</span>
+                    <div>
+                      <h3>{{ servicioNombre(esp.servicioCodigo) }}</h3>
+                      <p>Código: {{ esp.servicioCodigo || esp.categoriaCodigo }}</p>
+                    </div>
+                  </div>
+                  <div class="specialty-meta">
+                    <span class="meta-label">Categoría</span>
+                    <strong>{{ categoriaNombre(esp.categoriaCodigo) }}</strong>
+                  </div>
+                  <div class="specialty-meta">
+                    <span class="meta-label">Experiencia</span>
+                    <strong>{{ esp.experienciaAnios || 0 }} años</strong>
+                  </div>
+                  <div class="specialty-meta"><span class="meta-label">Precio</span><strong>Desde S/ {{ esp.precioDesde || 0 }} · {{ esp.modalidadPrecio }}</strong></div>
+                  <div class="specialty-meta">
+                    <span class="badge" [class]="esp.activo ? 'badge-success' : 'badge-neutral'">
+                      {{ esp.activo ? 'Activa' : 'Inactiva' }}
+                    </span>
+                  </div>
+                  <div class="specialty-actions">
+                    <button type="button" class="icon-btn" title="Usar como base" (click)="usarComoBase(esp)">Copiar</button>
+                    <button type="button" class="icon-btn danger" title="Eliminar" (click)="eliminar(esp)">Eliminar</button>
+                  </div>
+                </article>
+              }
+            </div>
+            <div class="backend-note">
+              <span>Flujo</span>
+              <p>El catálogo viene de MS4 y cada servicio marcado se guarda como especialidad en MS3.</p>
+            </div>
+          }
+        </article>
+      }
+    </main>
+
+    <aside class="specialties-side">
+      <article #catalogCard class="card side-card catalog-card">
+        <div class="side-card-head">
+          <span class="section-icon">CT</span>
+          <div>
+            <h2>Catálogo MS4</h2>
+            <p>Usa las categorías creadas por el administrador.</p>
+          </div>
+        </div>
+        @if (catalogLoading()) {
+          <div class="service-empty">Cargando catálogo...</div>
+        } @else if (categorias().length === 0) {
+          <div class="service-empty">No hay categorías activas.</div>
+        } @else {
+          <div class="category-chip-list">
+            @for (categoria of categorias(); track categoria.id) {
+              <button type="button" class="category-chip" (click)="seleccionarCategoria(categoria)">
+                <span>{{ iconoCategoria(categoria.codigo) }}</span>
+                <strong>{{ categoria.nombre }}</strong>
+                <small>{{ categoria.servicios.length }} servicio(s)</small>
+              </button>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="card side-card catalog-card">
+        <h2>Servicios rapidos</h2>
+        @if (catalogoPreview().length === 0) {
+          <p class="muted">Crea servicios desde el panel admin para verlos aquí.</p>
+        } @else {
+          <div class="catalog-list">
+            @for (item of catalogoPreview(); track item.servicio.id) {
+              <button type="button" class="catalog-item" (click)="seleccionarServicio(item.categoria, item.servicio)">
+                <span>{{ iconoCategoria(item.categoria.codigo) }}</span>
+                <strong>{{ item.servicio.nombre }}</strong>
+                <small>{{ item.categoria.nombre }}</small>
+              </button>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="card side-card">
+        <h2>Consejos</h2>
+        <ul class="tip-list">
+          <li>Marca todos los servicios que realmente puedes atender.</li>
+          <li>Mantén los años de experiencia actualizados.</li>
+          <li>Las solicitudes del cliente podrán filtrarse por categoría y servicio.</li>
+        </ul>
+      </article>
+
+      <article class="card side-card">
+        <h2>Categorías registradas</h2>
+        @if (categoriasResumen().length === 0) {
+          <p class="muted">Aún no hay datos para mostrar.</p>
+        } @else {
+          <div class="category-bars">
+            @for (cat of categoriasResumen(); track cat.codigo) {
+              <div class="category-bar">
+                <div>
+                  <strong>{{ cat.nombre }}</strong>
+                  <span>{{ cat.cantidad }} servicio(s)</span>
+                </div>
+                <div class="bar-track">
+                  <span [style.width.%]="cat.porcentaje"></span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </article>
+    </aside>
+  </section>
+</div>

@@ -1,0 +1,52 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { TecnicoAdminResumenResponse, TecnicoResponse } from '../../../core/models/tecnico.models';
+import { TecnicoService } from '../../../core/services/tecnico.service';
+import { extractErrorMessage } from '../../../core/util/http-error.util';
+import { PendingFeatureComponent } from '../../../shared/ui/pending-feature/pending-feature.component';
+
+@Component({
+  selector: 'app-admin-dashboard',
+  standalone: true,
+  imports: [RouterLink, DatePipe, PendingFeatureComponent],
+  templateUrl: './admin-dashboard.component.html',
+})
+export class AdminDashboardComponent implements OnInit {
+  private readonly tecnicoService = inject(TecnicoService);
+
+  readonly loading = signal(true);
+  readonly errorMessage = signal<string | null>(null);
+  readonly resumen = signal<TecnicoAdminResumenResponse | null>(null);
+  readonly tecnicos = signal<TecnicoResponse[]>([]);
+
+  ngOnInit(): void {
+    this.tecnicoService.resumenAdmin().subscribe({
+      next: (resumen) => {
+        this.resumen.set(resumen);
+        this.cargarTecnicos();
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.errorMessage.set(extractErrorMessage(err, 'No se pudo cargar el resumen tecnico de MS3.'));
+      },
+    });
+  }
+
+  private cargarTecnicos(): void {
+    this.tecnicoService.listarTecnicos().subscribe({
+      next: (tecnicos) => {
+        this.tecnicos.set(tecnicos.slice(0, 5));
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.errorMessage.set(extractErrorMessage(err, 'No se pudo cargar el listado de tecnicos.'));
+      },
+    });
+  }
+
+  badgeActivo(tecnico: TecnicoResponse): string {
+    return tecnico.activo ? 'badge-success' : 'badge-neutral';
+  }
+}

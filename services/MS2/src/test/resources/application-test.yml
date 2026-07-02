@@ -1,0 +1,34 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+  config:
+    import: ""
+  datasource:
+    url: jdbc:h2:mem:serviya_user_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+
+eureka:
+  client:
+    enabled: false
+
+security:
+  jwt:
+    secret: test-secret-please-change-test-secret-please-change
+
+jwt:
+  secret: test-secret-please-change-test-secret-please-change
+  issuer: test
+
+serviya:
+  internal-token: test-internal-token

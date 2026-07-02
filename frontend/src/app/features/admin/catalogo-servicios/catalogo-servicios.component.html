@@ -1,0 +1,196 @@
+<section class="admin-catalog stack gap-5">
+  <div class="catalog-hero">
+    <div>
+      <span class="eyebrow">Catálogo MS4</span>
+      <h1>Categorías y servicios</h1>
+      <p>Administra las opciones que verán técnicos al registrar especialidades y clientes al crear solicitudes.</p>
+      <div class="hero-tags">
+        <span>Backend conectado</span>
+        <span>Usado por cliente y técnico</span>
+      </div>
+    </div>
+    <button type="button" class="btn btn-accent" (click)="loadCatalog()">Actualizar</button>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  }
+  @if (successMessage()) {
+    <div class="alert alert-success">{{ successMessage() }}</div>
+  }
+
+  <section class="stats-grid">
+    <article class="stat-card">
+      <span class="stat-icon blue">CA</span>
+      <strong>{{ activeCategories() }}</strong>
+      <p>Categorías activas</p>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon green">SV</span>
+      <strong>{{ activeServices() }}</strong>
+      <p>Servicios disponibles</p>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon orange">IN</span>
+      <strong>{{ inactiveItems() }}</strong>
+      <p>Elementos inactivos</p>
+    </article>
+  </section>
+
+  <section class="catalog-grid">
+    <article class="card catalog-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Crear categoría</h2>
+          <p>Ejemplo: Electricidad, Gasfitería, Limpieza.</p>
+        </div>
+        @if (editingCategoryId()) {
+          <button type="button" class="btn btn-ghost" (click)="cancelCategoryEdit()">Cancelar</button>
+        }
+      </div>
+
+      <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()" class="catalog-form">
+      <div class="code-preview-field">
+        <span>Código generado</span>
+        <strong>{{ codigoCategoriaPreview() }}</strong>
+      </div>
+        <label>
+          Nombre
+          <input formControlName="nombre" placeholder="Electricidad" />
+        </label>
+        <label class="span-2">
+          Descripción
+          <textarea formControlName="descripcion" rows="3" placeholder="Servicios eléctricos para hogar y negocio"></textarea>
+        </label>
+        <label class="switch-row">
+          <input type="checkbox" formControlName="activo" />
+          Visible para el sistema
+        </label>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ editingCategoryId() ? 'Guardar categoría' : 'Crear categoría' }}
+        </button>
+      </form>
+    </article>
+
+    <article class="card catalog-panel">
+      <div class="panel-head">
+        <div>
+          <h2>{{ editingServiceId() ? 'Editar servicio' : 'Agregar servicio específico' }}</h2>
+          <p>Los técnicos podrán marcar estos servicios en sus especialidades.</p>
+        </div>
+        @if (editingServiceId()) {
+          <button type="button" class="btn btn-ghost" (click)="cancelServiceEdit()">Cancelar</button>
+        }
+      </div>
+
+      <form [formGroup]="serviceForm" (ngSubmit)="saveService()" class="catalog-form">
+        <label>
+          Categoría
+          <select [value]="selectedCategoryId() ?? ''" (change)="onCategorySelect($any($event.target).value)">
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.nombre }}</option>
+            }
+          </select>
+        </label>
+      <div class="code-preview-field">
+        <span>Código generado</span>
+        <strong>{{ codigoServicioPreview() }}</strong>
+      </div>
+        <label>
+          Nombre
+          <input formControlName="nombre" placeholder="Instalación de panel eléctrico" />
+        </label>
+        <label>
+          Precio referencial
+          <input type="number" formControlName="precioBaseReferencial" min="0" />
+        </label>
+        <label class="span-2">
+          Descripción
+          <textarea formControlName="descripcion" rows="3" placeholder="Describe cuándo se usa este servicio"></textarea>
+        </label>
+        <label class="switch-row">
+          <input type="checkbox" formControlName="requiereFoto" />
+          Requiere foto del cliente
+        </label>
+        <label class="switch-row">
+          <input type="checkbox" formControlName="activo" />
+          Servicio activo
+        </label>
+        <button type="submit" class="btn btn-primary" [disabled]="saving() || !selectedCategoryId()">
+          {{ editingServiceId() ? 'Guardar servicio' : 'Agregar servicio' }}
+        </button>
+      </form>
+    </article>
+  </section>
+
+  <section class="catalog-layout">
+    <aside class="card category-list">
+      <div class="panel-head compact">
+        <h2>Categorías</h2>
+        <span>{{ categories().length }} total</span>
+      </div>
+      @if (loading()) {
+        <div class="skeleton-list"></div>
+      } @else if (categories().length === 0) {
+        <div class="empty-state">No hay categorías creadas todavía.</div>
+      } @else {
+        @for (category of categories(); track category.id) {
+          <button type="button" class="category-row" [class.active]="selectedCategoryId() === category.id" (click)="selectCategory(category)">
+            <span class="category-code">{{ category.codigo.slice(0, 2) }}</span>
+            <span>
+              <strong>{{ category.nombre }}</strong>
+              <small>{{ category.servicios.length }} servicio(s)</small>
+            </span>
+            <em [class.off]="!category.activo">{{ category.activo ? 'Activa' : 'Inactiva' }}</em>
+          </button>
+        }
+      }
+    </aside>
+
+    <article class="card services-panel">
+      <div class="panel-head">
+        <div>
+          <h2>{{ selectedCategory()?.nombre || 'Servicios' }}</h2>
+          <p>{{ selectedCategory()?.descripcion || 'Selecciona una categoría para ver sus servicios.' }}</p>
+        </div>
+        @if (selectedCategory(); as category) {
+          <div class="panel-actions">
+            <button type="button" class="btn btn-ghost" (click)="editCategory(category)">Editar categoría</button>
+            <button type="button" class="btn btn-danger" (click)="deactivateCategory(category)">Desactivar</button>
+          </div>
+        }
+      </div>
+
+      @if (selectedCategory(); as category) {
+        @if (category.servicios.length === 0) {
+          <div class="empty-state">Esta categoría aún no tiene servicios específicos.</div>
+        } @else {
+          <div class="service-table">
+            <div class="table-head">
+              <span>Servicio</span>
+              <span>Código</span>
+              <span>Precio</span>
+              <span>Estado</span>
+              <span>Acciones</span>
+            </div>
+            @for (service of category.servicios; track service.id) {
+              <div class="service-row">
+                <div>
+                  <strong>{{ service.nombre }}</strong>
+                  <small>{{ service.descripcion || 'Sin descripción' }}</small>
+                </div>
+                <span>{{ service.codigo }}</span>
+                <span>{{ service.precioBaseReferencial ?? 0 | currency:'PEN':'symbol-narrow':'1.0-0' }}</span>
+                <span class="status" [class.off]="!service.activo">{{ service.activo ? 'Activo' : 'Inactivo' }}</span>
+                <div class="row-actions">
+                  <button type="button" class="icon-btn" (click)="editService(service)">Editar</button>
+                  <button type="button" class="icon-btn danger" (click)="deactivateService(service)">Quitar</button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      }
+    </article>
+  </section>
+</section>

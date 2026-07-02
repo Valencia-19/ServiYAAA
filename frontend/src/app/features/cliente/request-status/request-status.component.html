@@ -1,0 +1,64 @@
+<section class="stack gap-5">
+  <div class="card card-elevated status-hero">
+    <div>
+      <span class="eyebrow">SEGUIMIENTO EN TIEMPO REAL</span>
+      <h1>Mis solicitudes</h1>
+      <p>Consulta el avance, los pagos y toda la información de cada servicio.</p>
+    </div>
+    <a routerLink="/app/cliente/solicitudes/nueva" class="btn btn-accent">Nueva solicitud</a>
+  </div>
+
+  <div class="status-summary">
+    <div><span>Total</span><strong>{{ requests().length }}</strong><small>solicitudes registradas</small></div>
+    <div><span>En curso</span><strong>{{ activeCount() }}</strong><small>requieren seguimiento</small></div>
+    <div><span>Completadas</span><strong>{{ completedCount() }}</strong><small>trabajos confirmados</small></div>
+  </div>
+
+  <article class="card">
+    <div class="section-head">
+      <div>
+        <h2>Historial de servicios</h2>
+        <p class="muted">Selecciona una solicitud para abrir su detalle.</p>
+      </div>
+      <button class="btn btn-outline btn-sm" type="button" (click)="refresh()">Actualizar</button>
+    </div>
+
+    @if (loading()) {
+      <div class="stack gap-3">
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+      </div>
+    } @else if (!requests().length) {
+      <div class="empty-state">
+        <h3>Aun no tienes solicitudes</h3>
+        <p>Crea tu primera solicitud para empezar el flujo de atencion.</p>
+        <a routerLink="/app/cliente/solicitudes/nueva" class="btn btn-primary">Crear solicitud</a>
+      </div>
+    } @else {
+      <div class="request-list">
+        @for (request of requests(); track request.id) {
+          <a class="request-row" [routerLink]="['/app/cliente/solicitudes', request.id]">
+            <div class="request-main">
+              <div class="request-title">
+                <strong>{{ request.servicioNombre }}</strong>
+                <span class="muted">{{ request.codigo }}</span>
+              </div>
+              <p>{{ request.descripcion }}</p>
+              <div class="progress-track">
+                <div class="progress-fill" [style.width.%]="trackProgress(request)"></div>
+              </div>
+            </div>
+
+            <div class="request-meta">
+              <span class="badge" [class]="statusTone(request.estado)">{{ statusLabel(request.estado) }}</span>
+              <span><b>Creada:</b> {{ request.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+              <span><b>Dirección:</b> {{ request.direccionTexto }}</span>
+              <span class="view-detail">Ver detalle →</span>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </article>
+</section>

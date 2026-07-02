@@ -1,0 +1,122 @@
+<app-auth-layout
+  visualMode="login"
+  eyebrow="Inicio de sesión"
+  brandTitle="Tu hogar,"
+  accentTitle="en buenas manos"
+  brandText="Conectamos clientes con técnicos confiables para resolver lo que necesitas, cuando lo necesitas."
+  sceneTitle="¿Necesitas ayuda?"
+  sceneText="Nuestro equipo está listo para asistirte."
+>
+  <!-- Título -->
+  <div class="auth-form-title">
+    <h1>Iniciar sesión</h1>
+    <p class="muted">Ingresa tus credenciales para continuar.</p>
+  </div>
+
+  <!-- Error global -->
+  @if (errorMessage()) {
+    <div class="alert alert-danger" style="margin-bottom: 14px">{{ errorMessage() }}</div>
+  }
+
+  <!-- Formulario -->
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack" autocomplete="off">
+
+    <!-- Email -->
+    <div class="field auth-field">
+      <label for="serviya-login-email">Correo electrónico</label>
+      <span class="auth-field-icon auth-icon-mail" aria-hidden="true"></span>
+      <input
+        id="serviya-login-email"
+        name="serviya_login_email"
+        type="email"
+        class="input"
+        [class.is-invalid]="form.controls.email.invalid && form.controls.email.touched"
+        formControlName="email"
+        placeholder="tu@email.com"
+        autocomplete="new-email"
+        autocapitalize="none"
+        spellcheck="false"
+        data-lpignore="true"
+        data-1p-ignore="true"
+      />
+      <span class="auth-field-end auth-icon-mail-end" aria-hidden="true"></span>
+      @if (form.controls.email.invalid && form.controls.email.touched) {
+        <span class="field-error">Ingresa un correo válido.</span>
+      }
+    </div>
+
+    <!-- Contraseña -->
+    <div class="field auth-field">
+      <label for="serviya-login-password">Contraseña</label>
+      <span class="auth-field-icon auth-icon-lock" aria-hidden="true"></span>
+      <input
+        id="serviya-login-password"
+        name="serviya_login_password"
+        [type]="showPassword ? 'text' : 'password'"
+        class="input"
+        [class.is-invalid]="form.controls.password.invalid && form.controls.password.touched"
+        formControlName="password"
+        placeholder="••••••••"
+        autocomplete="new-password"
+        data-lpignore="true"
+        data-1p-ignore="true"
+      />
+      <button
+        type="button"
+        class="auth-field-end auth-icon-eye"
+        (click)="togglePassword()"
+        [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        style="background:none;border:none;cursor:pointer;pointer-events:auto"
+      ></button>
+      @if (form.controls.password.invalid && form.controls.password.touched) {
+        <span class="field-error">Ingresa tu contraseña.</span>
+      }
+    </div>
+
+    <!-- Recordarme + Olvidaste -->
+    <div class="auth-inline">
+      <label class="auth-check">
+        <input type="checkbox" formControlName="remember" />
+        <span>Recordarme</span>
+      </label>
+      <a routerLink="/recuperar-password">¿Olvidaste tu contraseña?</a>
+    </div>
+
+    <!-- Submit -->
+    <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
+      {{ loading() ? 'Ingresando...' : 'Iniciar sesión' }}
+    </button>
+
+  </form>
+
+  <!-- Divider social -->
+  <div class="auth-divider"><span>O continúa con</span></div>
+
+  <!-- Botones sociales -->
+  <div class="auth-social-row">
+    <button
+      type="button"
+      class="auth-social-button"
+      (click)="loginWithGoogle()"
+      [disabled]="loading()"
+    >
+      <span class="social-mark google" aria-hidden="true">G</span>
+      Google
+    </button>
+    <button
+      type="button"
+      class="auth-social-button"
+      (click)="loginWithFacebook()"
+      [disabled]="loading()"
+    >
+      <span class="social-mark facebook" aria-hidden="true">f</span>
+      Facebook
+    </button>
+  </div>
+
+  <!-- Link registro -->
+  <p class="text-center" style="margin-top: 20px; font-size: .85rem; color: #64748b">
+    ¿No tienes cuenta? <a routerLink="/registro">Crear cuenta</a>
+  </p>
+
+</app-auth-layout>

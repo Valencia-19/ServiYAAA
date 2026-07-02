@@ -1,0 +1,57 @@
+name: ms-assignment-prod
+
+version: "3.9"
+
+services:
+  mysql-asignacion:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${ASSIGNMENT_MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${ASSIGNMENT_DB_USERNAME}
+      MYSQL_PASSWORD: ${ASSIGNMENT_DB_PASSWORD}
+      MYSQL_DATABASE: ${ASSIGNMENT_MYSQL_DATABASE}
+    ports:
+      - "3308:3306" # Tu máquina (cliente externo) → MySQL prod
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p${MYSQL_ROOT_PASSWORD} || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    volumes:
+      - mysql_asignacion_data:/var/lib/mysql
+    networks:
+      - assignment-int
+
+  ms-assignment:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mysql-asignacion:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
+      CONFIG_SERVER_URL: ${CONFIG_SERVER_URL}
+      ASSIGNMENT_DB_HOST: ${ASSIGNMENT_DB_HOST}
+      ASSIGNMENT_DB_PORT: ${ASSIGNMENT_DB_PORT}
+      ASSIGNMENT_DB_NAME: ${ASSIGNMENT_DB_NAME}
+      ASSIGNMENT_DB_USERNAME: ${ASSIGNMENT_DB_USERNAME}
+      ASSIGNMENT_DB_PASSWORD: ${ASSIGNMENT_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+    ports:
+      - "8085:8085"
+    networks:
+      - assignment-int
+      - ms-net
+
+volumes:
+  mysql_asignacion_data:
+
+networks:
+  ms-net:
+    external: true
+    name: ms-net
+  assignment-int:
+    name: assignment-int

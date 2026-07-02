@@ -1,0 +1,158 @@
+<section class="estado-page">
+  <section class="tech-hero estado-header">
+    <div>
+      <span class="tech-kicker">Alta de tecnico</span>
+      <h1>Estado de mi postulacion</h1>
+      <p>Sigue el avance de tu solicitud, documentos y observaciones administrativas.</p>
+      <span class="tech-source-note">Postulacion MS3</span>
+    </div>
+    <div class="tech-hero-actions header-actions">
+      @if (puedeNuevaPostulacion()) {
+        <a routerLink="/app/postularme" class="btn btn-primary">Nueva postulacion</a>
+      }
+      <a routerLink="/app/tecnico/dashboard" class="btn btn-ghost">Dashboard</a>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="skeleton-card"></div>
+  } @else if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  } @else if (!postulacionActual()) {
+    <div class="empty-card">
+      <span>+</span>
+      <div>
+        <h2>Todavia no has postulado como tecnico</h2>
+        <p>Completa tu solicitud para activar el proceso de revision.</p>
+      </div>
+      <a routerLink="/app/postularme" class="btn btn-primary">Postular ahora</a>
+    </div>
+  } @else {
+    <div class="estado-layout">
+      <main class="main-card">
+        <div class="success-band">
+          <span class="check">OK</span>
+          <div>
+            <span class="badge" [class]="badgeClass(postulacionActual()!.estado)">
+              {{ estadoTexto(postulacionActual()!.estado) }}
+            </span>
+            <h2>{{ postulacionActual()!.estado === 'APROBADA' ? 'Tu cuenta tecnica esta activa' : 'Postulacion enviada correctamente' }}</h2>
+            <p>El administrador revisara tu informacion y los documentos que subiste.</p>
+          </div>
+        </div>
+
+        <div class="postulation-number">
+          <small>Numero de postulacion</small>
+          <strong>{{ numeroPostulacion() }}</strong>
+        </div>
+
+        <section class="summary-card">
+          <h3>Resumen de tu postulacion</h3>
+          <div class="summary-grid">
+            <div>
+              <span>Nombre publico</span>
+              <strong>{{ postulacionActual()!.nombrePublico }}</strong>
+            </div>
+            <div>
+              <span>Telefono</span>
+              <strong>{{ postulacionActual()!.telefonoTrabajo || 'Pendiente' }}</strong>
+            </div>
+            <div>
+              <span>Experiencia</span>
+              <strong>{{ postulacionActual()!.experienciaAnios ?? 0 }} anios</strong>
+            </div>
+            <div>
+              <span>Documentos</span>
+              <strong>{{ postulacionActual()!.documentos.length }} cargado(s)</strong>
+            </div>
+          </div>
+        </section>
+
+        @if (postulacionActual()!.descripcionExperiencia) {
+          <section class="summary-card">
+            <h3>Experiencia registrada</h3>
+            <p>{{ postulacionActual()!.descripcionExperiencia }}</p>
+          </section>
+        }
+
+        @if (postulacionActual()!.observacionAdmin) {
+          <section class="admin-note" [class.rejected]="postulacionActual()!.estado === 'RECHAZADA'">
+            <strong>Observacion del administrador</strong>
+            <p>{{ postulacionActual()!.observacionAdmin }}</p>
+          </section>
+        }
+
+        <section class="summary-card">
+          <div class="section-head">
+            <h3>Documentos enviados</h3>
+            <span>{{ postulacionActual()!.documentos.length }} archivo(s)</span>
+          </div>
+          @if (postulacionActual()!.documentos.length) {
+            <div class="docs-grid">
+              @for (doc of postulacionActual()!.documentos; track doc.id) {
+                <button
+                  type="button"
+                  class="doc-item"
+                  (click)="abrirDocumento(doc)"
+                  [disabled]="downloadingDoc() === doc.id"
+                >
+                  <span>DOC</span>
+                  <div>
+                    <strong>{{ doc.tipoDocumento }}</strong>
+                    <small>{{ downloadingDoc() === doc.id ? 'Abriendo...' : (doc.createdAt | date: 'd MMM yyyy, HH:mm') }}</small>
+                  </div>
+                </button>
+              }
+            </div>
+          } @else {
+            <p class="muted">Aun no hay documentos asociados.</p>
+          }
+        </section>
+
+        <div class="footer-actions">
+          <a routerLink="/app/postularme" class="btn btn-ghost">Editar o completar documentos</a>
+          <a routerLink="/app/tecnico/dashboard" class="btn btn-primary">Ir al dashboard</a>
+        </div>
+      </main>
+
+      <aside class="side-column">
+        <section class="side-card">
+          <h3>Progreso</h3>
+          <div class="meter" [style.--progress]="progreso() + '%'">
+            <span>{{ progreso() }}%</span>
+          </div>
+          <p>{{ estadoTexto(postulacionActual()!.estado) }}</p>
+        </section>
+
+        <section class="side-card">
+          <h3>Timeline</h3>
+          <div class="timeline">
+            <div class="timeline-step" [class]="stepClass(0, postulacionActual()!.estado)">
+              <span>1</span>
+              <div><strong>Solicitud enviada</strong><p>Tu informacion fue registrada.</p></div>
+            </div>
+            <div class="timeline-step" [class]="stepClass(1, postulacionActual()!.estado)">
+              <span>2</span>
+              <div><strong>Revision administrativa</strong><p>Validacion de experiencia y documentos.</p></div>
+            </div>
+            <div class="timeline-step" [class]="stepClass(2, postulacionActual()!.estado)">
+              <span>3</span>
+              <div><strong>Aprobacion</strong><p>Se confirma que puedes operar como tecnico.</p></div>
+            </div>
+            <div class="timeline-step" [class]="stepClass(3, postulacionActual()!.estado)">
+              <span>4</span>
+              <div><strong>Cuenta activa</strong><p>Tu panel queda listo para recibir trabajos.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="side-card tips">
+          <h3>Que sigue ahora</h3>
+          <p>El administrador revisara tus documentos.</p>
+          <p>Si falta algo, veras una observacion en esta pantalla.</p>
+          <p>Cuando sea aprobada, se activa tu perfil tecnico.</p>
+        </section>
+      </aside>
+    </div>
+  }
+</section>

@@ -1,0 +1,321 @@
+﻿<section class="postular-page">
+  <section class="tech-hero postular-header">
+    <div>
+      <span class="tech-kicker">MS3 Technician</span>
+      <h1>Postulacion como tecnico</h1>
+      <p>Completa tu informacion y documentos para que un administrador pueda evaluarte.</p>
+      <span class="tech-source-note">Flujo conectado a MS3</span>
+    </div>
+    <div class="tech-hero-actions header-actions">
+      <a routerLink="/app/estado-postulacion" class="btn btn-ghost">Ver mis postulaciones</a>
+      <a routerLink="/app/tecnico/dashboard" class="btn btn-ghost">Dashboard</a>
+    </div>
+  </section>
+
+  @if (yaTienePendiente()) {
+    <div class="already-card">
+      <span class="status-dot warning"></span>
+      <div>
+        <h2>Ya tienes una postulacion en revision</h2>
+        <p>No puedes crear otra hasta que el administrador termine la evaluacion actual.</p>
+      </div>
+      <a routerLink="/app/estado-postulacion" class="btn btn-primary">Ver estado</a>
+    </div>
+  } @else {
+    <div class="postular-layout">
+      <aside class="wizard-side">
+        <div class="side-card">
+          <h2>Paso {{ step() }} de 5</h2>
+          <div class="progress-track"><span [style.width.%]="progreso()"></span></div>
+
+          <button type="button" class="step-item" [class.active]="step() === 1" [class.done]="step() > 1" (click)="irPaso(1)">
+            <span>1</span>
+            <div>
+              <strong>Informacion personal</strong>
+              <small>Datos visibles para clientes</small>
+            </div>
+          </button>
+          <button type="button" class="step-item" [class.active]="step() === 2" [class.done]="step() > 2" (click)="irPaso(2)">
+            <span>2</span>
+            <div>
+              <strong>Experiencia y servicios</strong>
+              <small>Lo que puedes atender</small>
+            </div>
+          </button>
+          <button type="button" class="step-item" [class.active]="step() === 3" [class.done]="step() > 3" (click)="irPaso(3)">
+            <span>3</span>
+            <div>
+              <strong>Documentos</strong>
+              <small>Carga desde tu computadora</small>
+            </div>
+          </button>
+          <button type="button" class="step-item" [class.active]="step() === 4" [class.done]="step() > 4" (click)="irPaso(4)">
+            <span>4</span>
+            <div>
+              <strong>Revision</strong>
+              <small>Verifica antes de enviar</small>
+            </div>
+          </button>
+          <button type="button" class="step-item" [class.active]="step() === 5">
+            <span>5</span>
+            <div>
+              <strong>Envio</strong>
+              <small>Confirmacion final</small>
+            </div>
+          </button>
+        </div>
+
+        <div class="side-card help-card">
+          <span class="help-icon">?</span>
+          <h3>Proceso seguro</h3>
+          <p>Los documentos quedan guardados en MS3 y solo tu usuario o el administrador pueden consultarlos.</p>
+        </div>
+      </aside>
+
+      <main class="wizard-main">
+        @if (errorMessage()) {
+          <div class="alert alert-danger">{{ errorMessage() }}</div>
+        }
+
+        @if (step() === 1) {
+          <form [formGroup]="datosForm" class="panel" (ngSubmit)="step.set(2)">
+            <div class="panel-heading">
+              <span class="panel-icon">PE</span>
+              <div>
+                <h2>Informacion personal</h2>
+                <p>Estos datos ayudaran al cliente y al administrador a conocerte mejor.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span>Nombre publico *</span>
+                <input class="input" type="text" formControlName="nombrePublico" placeholder="Ej. Juan Perez" />
+                @if (datosForm.controls.nombrePublico.touched && datosForm.controls.nombrePublico.invalid) {
+                  <small>Ingresa tu nombre publico.</small>
+                }
+              </label>
+
+              <label class="field">
+                <span>Telefono de contacto *</span>
+                <input class="input" type="tel" formControlName="telefonoTrabajo" placeholder="9XXXXXXXX" />
+                @if (datosForm.controls.telefonoTrabajo.touched && datosForm.controls.telefonoTrabajo.invalid) {
+                  <small>Ingresa un telefono valido.</small>
+                }
+              </label>
+
+              <label class="field wide">
+                <span>Nombre comercial</span>
+                <input class="input" type="text" formControlName="nombreComercial" placeholder="Ej. Electricidad Ramirez" />
+              </label>
+            </div>
+
+            <div class="footer-actions">
+              <span></span>
+              <button type="submit" class="btn btn-primary">Siguiente: experiencia</button>
+            </div>
+          </form>
+        }
+
+        @if (step() === 2) {
+          <form [formGroup]="datosForm" class="panel" (ngSubmit)="continuarExperiencia()">
+            <div class="panel-heading">
+              <span class="panel-icon green">EX</span>
+              <div>
+                <h2>Experiencia y servicios</h2>
+                <p>Cuenta que sabes hacer y selecciona servicios compatibles con tu perfil.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span>Anios de experiencia *</span>
+                <input class="input" type="number" min="0" max="60" formControlName="experienciaAnios" />
+              </label>
+
+              <div class="field service-note-field">
+                <span>Servicios que podras ofrecer</span>
+                <div class="free-service-note">
+                  <span class="panel-icon green">CAT</span>
+                  <div>
+                    <strong>Seleccion exacta despues de aprobar</strong>
+                    <p>
+                      En esta postulacion describe tus rubros, servicios, certificaciones y zonas. Cuando seas tecnico aprobado,
+                      podras marcar varias categorias y servicios reales desde Especialidades usando el catalogo del administrador.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <label class="field wide">
+                <span>Categorias, servicios y experiencia relevante *</span>
+                <textarea class="textarea" formControlName="descripcionExperiencia" placeholder="Ej. Carpinteria y electricidad residencial; reparacion de puertas, muebles, tomacorrientes, mantenimiento general; zonas donde puedes atender y certificaciones."></textarea>
+                @if (datosForm.controls.descripcionExperiencia.touched && datosForm.controls.descripcionExperiencia.hasError('required')) {
+                  <small class="field-error">Describe tu experiencia para continuar.</small>
+                }
+                @if (datosForm.controls.descripcionExperiencia.touched && datosForm.controls.descripcionExperiencia.hasError('minlength')) {
+                  <small class="field-error">Escribe al menos 50 caracteres. Ejemplo: categorias que dominas, servicios que realizas, zonas y experiencia real.</small>
+                }
+                <small>{{ datosForm.controls.descripcionExperiencia.value.length }}/2000 caracteres</small>
+              </label>
+            </div>
+
+            <div class="footer-actions">
+              <button type="button" class="btn btn-ghost" (click)="step.set(1)">Anterior</button>
+              <button type="submit" class="btn btn-primary" [disabled]="loading()">
+                {{ loading() ? 'Creando...' : 'Siguiente: documentos' }}
+              </button>
+            </div>
+          </form>
+        }
+
+        @if (step() === 3) {
+          <div class="panel">
+            <div class="panel-heading">
+              <span class="panel-icon purple">DO</span>
+              <div>
+                <h2>Documentos requeridos</h2>
+                <p>Sube archivos PDF, JPG, PNG o WEBP. Maximo 10 MB por archivo.</p>
+              </div>
+            </div>
+
+            <div class="document-grid">
+              @for (doc of documentosRequeridos; track doc.tipo) {
+                <article class="document-card" [class.uploaded]="docPorTipo(doc.tipo)">
+                  <div class="document-card-head">
+                    <span class="doc-icon">{{ doc.requerido ? 'REQ' : 'OPC' }}</span>
+                    <div>
+                      <h3>{{ doc.titulo }} @if (doc.requerido) { <b>*</b> }</h3>
+                      <p>{{ doc.descripcion }}</p>
+                    </div>
+                  </div>
+
+                  @if (docPorTipo(doc.tipo); as uploaded) {
+                    @if (localPreviewUrls()[doc.tipo]) {
+                      <img class="document-preview" [src]="localPreviewUrls()[doc.tipo]" [alt]="doc.titulo" />
+                    }
+                    <div class="uploaded-row">
+                      <span class="status-dot ok"></span>
+                      <button
+                        type="button"
+                        class="uploaded-link"
+                        (click)="abrirDocumento(uploaded)"
+                        [disabled]="downloadingDoc() === uploaded.id"
+                      >
+                        {{ downloadingDoc() === uploaded.id ? 'Abriendo...' : 'Documento cargado' }}
+                      </button>
+                      <button type="button" class="btn btn-danger btn-sm" [disabled]="deletingDoc() === uploaded.id" (click)="eliminarDocumento(uploaded)">
+                        {{ deletingDoc() === uploaded.id ? 'Eliminando...' : 'Eliminar' }}
+                      </button>
+                    </div>
+                    <label class="upload-box compact-upload">
+                      <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" (change)="subirArchivo(doc.tipo, $event)" />
+                      <span>{{ uploadingDoc() === doc.tipo ? 'Reemplazando...' : 'Cambiar archivo' }}</span>
+                    </label>
+                  } @else {
+                    <label class="upload-box">
+                      <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" (change)="subirArchivo(doc.tipo, $event)" />
+                      <span>{{ uploadingDoc() === doc.tipo ? 'Subiendo...' : 'Subir archivo' }}</span>
+                      <small>PDF, JPG, PNG o WEBP</small>
+                    </label>
+                  }
+                </article>
+              }
+            </div>
+
+            <div class="info-strip">
+              <span class="status-dot ok"></span>
+              Los documentos quedan asociados a tu postulacion en la base de datos de MS3.
+            </div>
+
+            <div class="footer-actions">
+              <button type="button" class="btn btn-ghost" (click)="step.set(2)">Anterior</button>
+              <button type="button" class="btn btn-primary" (click)="continuarRevision()">Siguiente: revision</button>
+            </div>
+          </div>
+        }
+
+        @if (step() === 4) {
+          <div class="panel">
+            <div class="panel-heading">
+              <span class="panel-icon orange">RV</span>
+              <div>
+                <h2>Revision de tu informacion</h2>
+                <p>Confirma que todo esta correcto antes de enviarlo al administrador.</p>
+              </div>
+            </div>
+
+            <div class="review-list">
+              <section>
+                <h3>Informacion personal</h3>
+                <p><strong>{{ datosForm.controls.nombrePublico.value }}</strong></p>
+                <p>{{ datosForm.controls.telefonoTrabajo.value }}</p>
+                <button type="button" class="text-link" (click)="step.set(1)">Editar</button>
+              </section>
+              <section>
+                <h3>Experiencia</h3>
+                <p>{{ datosForm.controls.experienciaAnios.value }} anios de experiencia</p>
+                <p>{{ datosForm.controls.descripcionExperiencia.value }}</p>
+                <button type="button" class="text-link" (click)="step.set(2)">Editar</button>
+              </section>
+              <section>
+                <h3>Documentos</h3>
+                <p>{{ documentos().length }} documento(s) cargado(s)</p>
+                <button type="button" class="text-link" (click)="step.set(3)">Editar</button>
+              </section>
+            </div>
+
+            <div class="footer-actions">
+              <button type="button" class="btn btn-ghost" (click)="step.set(3)">Anterior</button>
+              <button type="button" class="btn btn-primary" (click)="enviarRevision()">Enviar postulacion</button>
+            </div>
+          </div>
+        }
+
+        @if (step() === 5) {
+          <div class="panel success-panel">
+            <span class="success-check">OK</span>
+            <h2>Postulacion enviada con exito</h2>
+            <p>Hemos recibido tu informacion. El administrador revisara tus datos y documentos.</p>
+
+            <div class="postulation-number">
+              <small>Numero de postulacion</small>
+              <strong>{{ numeroPostulacion() }}</strong>
+            </div>
+
+            <div class="summary-grid">
+              <span>Nombre</span><strong>{{ datosForm.controls.nombrePublico.value }}</strong>
+              <span>Experiencia</span><strong>{{ datosForm.controls.experienciaAnios.value }} anios</strong>
+              <span>Documentos</span><strong>{{ documentos().length }} cargado(s)</strong>
+              <span>Estado</span><strong>En revision</strong>
+            </div>
+
+            <div class="footer-actions">
+              <button type="button" class="btn btn-ghost" (click)="finalizar()">Ver mis postulaciones</button>
+              <a routerLink="/app/tecnico/dashboard" class="btn btn-primary">Ir al dashboard</a>
+            </div>
+          </div>
+        }
+      </main>
+
+      <aside class="wizard-right">
+        <div class="side-card">
+          <h3>Resumen</h3>
+          <div class="meter" [style.--progress]="progreso() + '%'">
+            <span>{{ progreso() }}%</span>
+          </div>
+          <p>Completa los pasos obligatorios para que tu postulacion pueda ser revisada.</p>
+        </div>
+
+        <div class="side-card tips">
+          <h3>Consejos para aprobar</h3>
+          <p>Sube documentos legibles.</p>
+          <p>Describe experiencia real y zonas donde puedes trabajar.</p>
+          <p>Manten tu telefono actualizado para contacto rapido.</p>
+        </div>
+      </aside>
+    </div>
+  }
+</section>
+
+

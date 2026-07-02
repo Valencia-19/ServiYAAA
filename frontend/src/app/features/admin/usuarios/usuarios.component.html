@@ -1,0 +1,56 @@
+<div class="stack gap-5 admin-users-page">
+  <header class="page-hero">
+    <div>
+      <span class="eyebrow">Administración de accesos</span>
+      <h1>Clientes, técnicos y trabajadores</h1>
+      <p>Consulta las cuentas registradas y controla su acceso sin exponer contraseñas.</p>
+    </div>
+    <button type="button" class="btn btn-outline" (click)="cargar()">Actualizar</button>
+  </header>
+
+  <section class="card filters-card">
+    <label class="field compact-field">
+      <span>Buscar</span>
+      <input class="input" type="search" placeholder="Nombre o correo" [ngModel]="texto()" (ngModelChange)="texto.set($event)" />
+    </label>
+    <label class="field compact-field">
+      <span>Rol</span>
+      <select class="select" [ngModel]="rol()" (ngModelChange)="rol.set($event)">
+        <option value="TODOS">Todos</option><option value="CLIENTE">Clientes</option>
+        <option value="TECNICO">Técnicos</option><option value="TRABAJADOR">Trabajadores</option>
+        <option value="ADMIN">Administradores</option>
+      </select>
+    </label>
+    <label class="field compact-field">
+      <span>Estado</span>
+      <select class="select" [ngModel]="estado()" (ngModelChange)="estado.set($event)">
+        <option value="TODOS">Todos</option><option value="ACTIVOS">Activos</option><option value="INACTIVOS">Inactivos</option>
+      </select>
+    </label>
+  </section>
+
+  @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+  @if (loading()) {
+    <div class="card skeleton" style="height: 220px"></div>
+  } @else {
+    <section class="card table-card">
+      <div class="section-title"><h2>Directorio</h2><span>{{ filtrados().length }} cuentas</span></div>
+      <div class="responsive-table">
+        <table>
+          <thead><tr><th>Usuario</th><th>Roles</th><th>Registro</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            @for (usuario of filtrados(); track usuario.id) {
+              <tr>
+                <td><strong>{{ usuario.nombre }}</strong><small>{{ usuario.email }}</small></td>
+                <td><div class="role-list">@for (role of usuario.roles; track role) { <span class="badge badge-info">{{ role }}</span> }</div></td>
+                <td>{{ usuario.createdAt | date:'dd/MM/yyyy' }}</td>
+                <td><span class="badge" [class.badge-success]="usuario.enabled" [class.badge-neutral]="!usuario.enabled">{{ usuario.enabled ? 'Activo' : 'Inactivo' }}</span></td>
+                <td class="actions-cell"><button type="button" class="btn btn-sm" [class.btn-danger]="usuario.enabled" [class.btn-primary]="!usuario.enabled" [disabled]="procesandoId() === usuario.id" (click)="cambiarEstado(usuario)">{{ usuario.enabled ? 'Desactivar' : 'Reactivar' }}</button></td>
+              </tr>
+            } @empty { <tr><td colspan="5" class="empty-cell">No hay usuarios con estos filtros.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>

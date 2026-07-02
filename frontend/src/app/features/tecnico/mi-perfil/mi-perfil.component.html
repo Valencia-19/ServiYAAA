@@ -1,0 +1,258 @@
+<section class="profile-page">
+  <input
+    #fotoInput
+    type="file"
+    accept="image/png,image/jpeg,image/webp"
+    class="hidden-input"
+    (change)="onFotoSeleccionada($event)" />
+  <input
+    #documentoInput
+    type="file"
+    accept=".pdf,image/png,image/jpeg,image/webp"
+    class="hidden-input"
+    (change)="onDocumentoSeleccionado($event)" />
+
+  <section class="tech-hero profile-header">
+    <div>
+      <span class="tech-kicker">Perfil técnico</span>
+      <h1>Mi perfil técnico</h1>
+      <p>Administra la información que verán los clientes cuando recibas ofertas o trabajos.</p>
+      <span class="tech-source-note">Conectado a MS3 técnico</span>
+    </div>
+    <div class="tech-hero-actions">
+      <a routerLink="/app/estado-postulacion" class="btn btn-outline">Ver postulación</a>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="profile-loading"></div>
+  } @else if (!tecnico()) {
+    <article class="empty-state">
+      <span class="empty-icon">!</span>
+      <div>
+        <h2>Aún no tienes perfil técnico activo</h2>
+        <p>Completa tu postulación para habilitar esta sección y empezar a recibir oportunidades.</p>
+        @if (errorMessage()) {
+          <small>{{ errorMessage() }}</small>
+        }
+      </div>
+      <a routerLink="/app/estado-postulacion" class="btn btn-primary">Ir a mi postulación</a>
+    </article>
+  } @else {
+    <div class="profile-layout">
+      <main class="profile-main">
+        <article class="public-card">
+          <div class="card-title card-title-row">
+            <div>
+              <h2>Información principal</h2>
+              <p>Así se verá tu perfil cuando el sistema te proponga para un servicio.</p>
+            </div>
+            <button type="button" class="btn btn-soft" (click)="irADocumentos()">Editar documentos</button>
+          </div>
+
+          <div class="public-profile">
+            <div class="photo-wrap">
+              @if (fotoPerfilUrl()) {
+                <img [src]="fotoPerfilUrl()!" [alt]="tecnico()!.nombre" />
+              } @else {
+                <span>{{ initials() }}</span>
+              }
+              <button
+                type="button"
+                class="photo-action"
+                title="Actualizar foto"
+                [disabled]="uploadingTipo() === 'FOTO_PERFIL'"
+                (click)="abrirSelectorFoto()">
+                {{ uploadingTipo() === 'FOTO_PERFIL' ? '...' : '+' }}
+              </button>
+            </div>
+
+            <div class="public-info">
+              <span class="overline">Nombre publico</span>
+              <h3>{{ tecnico()!.nombre }}</h3>
+              <div class="contact-lines">
+                <span>{{ tecnico()!.telefono || 'Teléfono pendiente' }}</span>
+                <span>{{ tecnico()!.email }}</span>
+                <span>{{ ubicacionTexto() }}</span>
+              </div>
+            </div>
+
+            <div class="public-description">
+              <span class="overline">Descripción profesional</span>
+              <p>{{ tecnico()!.descripcion || 'Agrega una descripción profesional para generar más confianza.' }}</p>
+              <span class="overline">Experiencia laboral</span>
+              <div class="inline-tags">
+                <strong>{{ experienciaTexto() }}</strong>
+                <span class="verified">Verificada</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="contact-card">
+          <div class="card-title card-title-row">
+            <div>
+              <h2>Información de contacto</h2>
+              <p>Datos sincronizados desde MS3 y visibles para el flujo administrativo.</p>
+            </div>
+          </div>
+
+          <div class="contact-grid">
+            <div>
+              <span>Teléfono</span>
+              <strong>{{ tecnico()!.telefono || 'Sin registrar' }}</strong>
+              <em>Verificado</em>
+            </div>
+            <div>
+              <span>Correo electronico</span>
+              <strong>{{ tecnico()!.email }}</strong>
+              <em>Verificado</em>
+            </div>
+            <div>
+              <span>Dirección principal</span>
+              <strong>{{ ubicacionTexto() }}</strong>
+              <a routerLink="/app/tecnico/ubicacion">Ver en ubicación</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="documents-card" #documentosCard>
+          <div class="card-title card-title-row">
+            <div>
+              <h2>Documentos verificados</h2>
+              <p>Archivos enviados en tu postulación y usados para la revisión administrativa.</p>
+            </div>
+            <button type="button" class="manage-link" (click)="abrirSelectorDocumento('OTRO')">Agregar archivo</button>
+          </div>
+
+          @if (documentosVisibles().length) {
+            <div class="documents-grid">
+              @for (doc of documentosVisibles(); track doc.id) {
+                <div class="document-item">
+                  <span class="doc-icon">DOC</span>
+                  <div>
+                    <strong>{{ documentoNombre(doc.tipoDocumento) }}</strong>
+                    <small>{{ doc.estado }}</small>
+                  </div>
+                  <button
+                    type="button"
+                    class="replace-doc"
+                    [disabled]="uploadingTipo() === doc.tipoDocumento"
+                    (click)="abrirSelectorDocumento(doc.tipoDocumento)">
+                    {{ uploadingTipo() === doc.tipoDocumento ? 'Subiendo...' : 'Cambiar' }}
+                  </button>
+                </div>
+              }
+              <button type="button" class="document-upload" (click)="abrirSelectorDocumento('OTRO')" [disabled]="uploadingTipo() === 'OTRO'">
+                <span>+</span>
+                {{ uploadingTipo() === 'OTRO' ? 'Subiendo...' : 'Agregar documento' }}
+              </button>
+            </div>
+          } @else {
+            <div class="mini-empty">
+              <strong>No hay documentos visibles.</strong>
+              <span>Sube documentos desde tu postulación para completar el perfil.</span>
+            </div>
+          }
+        </article>
+
+        <article class="edit-card">
+          <div class="card-title">
+            <h2>Editar datos basicos</h2>
+            <p>Estos cambios actualizan el perfil técnico activo.</p>
+          </div>
+
+          <form [formGroup]="form" (ngSubmit)="guardar()" class="profile-form">
+            <div class="field">
+              <label for="nombre">Nombre publico *</label>
+              <input id="nombre" type="text" class="input" formControlName="nombre" />
+            </div>
+
+            <div class="field">
+              <label for="telefono">Teléfono</label>
+              <input id="telefono" type="tel" class="input" formControlName="telefono" placeholder="9XXXXXXXX" />
+            </div>
+
+            <div class="field field-wide">
+              <label for="descripcion">Descripción profesional</label>
+              <textarea
+                id="descripcion"
+                class="input"
+                rows="4"
+                formControlName="descripcion"
+                placeholder="Cuenta tu experiencia, servicios principales y forma de trabajo"></textarea>
+            </div>
+
+            <label class="availability-toggle">
+              <input type="checkbox" formControlName="activo" />
+              <span>
+                <strong>Disponible para recibir trabajos</strong>
+                <small>Este estado ayuda a priorizarte cuando existan asignaciones compatibles.</small>
+              </span>
+            </label>
+
+            <button type="submit" class="btn btn-primary" [disabled]="saving()">
+              {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </form>
+        </article>
+      </main>
+
+      <aside class="profile-side">
+        <article class="progress-card">
+          <h2>Perfil completo</h2>
+          <div class="progress-wrap">
+            <div class="progress-ring" [style.--progress]="perfilCompleto() + '%'">
+              <strong>{{ perfilCompleto() }}%</strong>
+            </div>
+            <p>
+              @if (perfilCompleto() >= 80) {
+                Vas por buen camino. Mantener tu perfil completo aumenta la confianza.
+              } @else {
+                Completa ubicación, disponibilidad y documentos para recibir mejores oportunidades.
+              }
+            </p>
+          </div>
+
+          <ul class="checklist">
+            @for (item of checklist(); track item.label) {
+              <li [class.done]="item.done">
+                <span>{{ item.done ? 'OK' : '!' }}</span>
+                {{ item.label }}
+              </li>
+            }
+          </ul>
+        </article>
+
+        <article class="stats-card">
+          <h2>Estadísticas rápidas</h2>
+          <div class="stats-grid">
+            <div>
+              <span>0</span>
+              <small>Trabajos completados</small>
+            </div>
+            <div>
+              <span>{{ tecnico()!.ranking }}</span>
+              <small>Calificación promedio</small>
+            </div>
+            <div>
+              <span>{{ tecnico()!.activo ? 'ON' : 'OFF' }}</span>
+              <small>Disponibilidad</small>
+            </div>
+            <div>
+              <span>{{ documentosVisibles().length }}</span>
+              <small>Documentos</small>
+            </div>
+          </div>
+        </article>
+
+        <article class="quick-actions">
+          <h2>Siguientes pasos</h2>
+          <a routerLink="/app/tecnico/especialidades">Gestionar especialidades</a>
+          <a routerLink="/app/tecnico/disponibilidad">Configurar disponibilidad</a>
+          <a routerLink="/app/tecnico/ubicacion">Actualizar ubicación</a>
+        </article>
+      </aside>
+    </div>
+  }
+</section>

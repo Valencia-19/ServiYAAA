@@ -1,0 +1,120 @@
+<div class="stack gap-5">
+  <div class="card card-elevated welcome-card">
+    <div>
+      <span class="badge badge-info">Solo administrador</span>
+      <h1 style="margin-top: var(--sp-3)">Crear trabajador</h1>
+      <p style="margin:0">Registra una cuenta interna con acceso al panel operativo de ServiYa.</p>
+    </div>
+    <a routerLink="/app/admin/dashboard" class="btn btn-secondary">Volver</a>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  }
+
+  @if (creado(); as trabajador) {
+    <div class="alert alert-success">
+      Trabajador creado: <strong>{{ trabajador.nombre }}</strong> ({{ trabajador.email }}). Ya puede iniciar sesion.
+    </div>
+  }
+
+  <section class="card" style="max-width: 720px">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="stack gap-4" autocomplete="off">
+      <div class="field">
+        <label for="nombre">Nombre completo</label>
+        <input id="nombre" class="input" type="text" formControlName="nombre" autocomplete="off" />
+        @if (form.controls.nombre.invalid && form.controls.nombre.touched) {
+          <span class="field-error">El nombre es obligatorio.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="email">Correo de acceso *</label>
+        <input id="email" class="input" type="email" formControlName="email" autocomplete="off" />
+        @if (form.controls.email.invalid && form.controls.email.touched) {
+            <span class="field-error">Ingresa un correo válido.</span>
+        }
+      </div>
+
+      <div class="grid grid-2">
+        <div class="field">
+          <label for="password">Contraseña temporal *</label>
+          <div class="row gap-2">
+            <input id="password" class="input" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="new-password" />
+            <button type="button" class="btn btn-secondary" (click)="showPassword = !showPassword">{{ showPassword ? 'Ocultar' : 'Mostrar' }}</button>
+          </div>
+          @if (form.controls.password.invalid && form.controls.password.touched) {
+            <span class="field-error">Debe tener entre 6 y 100 caracteres.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword">Confirmar contraseña *</label>
+          <div class="row gap-2">
+            <input id="confirmPassword" class="input" [type]="showConfirmation ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password" />
+            <button type="button" class="btn btn-secondary" (click)="showConfirmation = !showConfirmation">{{ showConfirmation ? 'Ocultar' : 'Mostrar' }}</button>
+          </div>
+          @if (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched) {
+            <span class="field-error">Las contraseñas no coinciden.</span>
+          }
+        </div>
+      </div>
+
+      <p class="muted" style="margin:0">La cuenta se crea exclusivamente con el rol TRABAJADOR.</p>
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Creando trabajador...' : 'Crear trabajador' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Trabajadores registrados</h2>
+    <p class="muted">Las cuentas se desactivan para conservar su historial y pueden reactivarse posteriormente.</p>
+    @if (loadingList()) {
+      <div class="skeleton" style="height: 100px"></div>
+    } @else if (trabajadores().length === 0) {
+      <div class="alert alert-info">Todavia no hay trabajadores registrados.</div>
+    } @else {
+      <div class="stack gap-3">
+        @for (worker of trabajadores(); track worker.id) {
+          <article class="card card-hover" style="box-shadow:none">
+            <div class="row justify-between gap-3" style="align-items:center; flex-wrap:wrap">
+              <div>
+                <span class="badge" [class]="worker.enabled ? 'badge-success' : 'badge-neutral'">{{ worker.enabled ? 'Activo' : 'Inactivo' }}</span>
+                @if (worker.mustChangePassword) { <span class="badge badge-warning">Contraseña temporal</span> }
+                <h3 style="margin-top:var(--sp-2)">{{ worker.nombre }}</h3>
+                <p style="margin:0">{{ worker.email }}</p>
+              </div>
+              <div class="row gap-2">
+                <button class="btn btn-secondary btn-sm" type="button" [disabled]="processingId() === worker.id" (click)="resetPassword(worker)">Restablecer contraseña</button>
+                <button class="btn btn-sm" [class]="worker.enabled ? 'btn-danger' : 'btn-primary'" type="button" [disabled]="processingId() === worker.id" (click)="toggleWorker(worker)">
+                  {{ worker.enabled ? 'Desactivar' : 'Reactivar' }}
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Solicitudes de cambio de correo</h2>
+    @if (cambiosEmail().length === 0) {
+      <p class="muted">No hay solicitudes pendientes.</p>
+    } @else {
+      <div class="stack gap-3">
+        @for (request of cambiosEmail(); track request.id) {
+          <article class="card" style="box-shadow:none">
+            <strong>{{ request.nombre }}</strong>
+            <p>{{ request.currentEmail }} → {{ request.requestedEmail }}</p>
+            <div class="row gap-2">
+              <button class="btn btn-primary btn-sm" type="button" [disabled]="processingId() === request.id" (click)="resolveEmail(request, true)">Aprobar</button>
+              <button class="btn btn-danger btn-sm" type="button" [disabled]="processingId() === request.id" (click)="resolveEmail(request, false)">Rechazar</button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>

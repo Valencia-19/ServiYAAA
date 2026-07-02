@@ -1,0 +1,87 @@
+<div class="detalle-wrap">
+  <button type="button" class="btn btn-ghost btn-sm" (click)="volver()" style="margin-bottom: var(--sp-4)">← Volver al listado</button>
+
+  @if (loading()) {
+    <div class="card skeleton" style="height: 300px"></div>
+  } @else if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  } @else if (postulacion()) {
+    <div class="card card-elevated">
+      <div class="row-between">
+        <div>
+          <h1 style="margin-bottom: 4px">{{ postulacion()!.nombrePublico }}</h1>
+          <span class="muted" style="font-size: 0.85rem">
+            Postulado el {{ postulacion()!.fechaPostulacion | date: 'd MMM yyyy, HH:mm' }}
+          </span>
+        </div>
+        <span
+          class="badge"
+          [class]="postulacion()!.estado === 'APROBADA' ? 'badge-success' : postulacion()!.estado === 'RECHAZADA' ? 'badge-danger' : 'badge-info'"
+        >
+          {{ postulacion()!.estado }}
+        </span>
+      </div>
+
+      <div class="divider"></div>
+
+      <dl class="detalle-grid">
+        <div><dt>Nombre comercial</dt><dd>{{ postulacion()!.nombreComercial || '—' }}</dd></div>
+        <div><dt>Teléfono de trabajo</dt><dd>{{ postulacion()!.telefonoTrabajo || '—' }}</dd></div>
+        <div><dt>Años de experiencia</dt><dd>{{ postulacion()!.experienciaAnios ?? '—' }}</dd></div>
+        <div><dt>Auth User ID</dt><dd>{{ postulacion()!.authUserId }}</dd></div>
+      </dl>
+
+      @if (postulacion()!.descripcionExperiencia) {
+        <div class="field" style="margin-top: var(--sp-4)">
+          <label>Descripción de experiencia</label>
+          <p>{{ postulacion()!.descripcionExperiencia }}</p>
+        </div>
+      }
+
+      <div class="field">
+        <label>Documentos adjuntos ({{ postulacion()!.documentos.length }})</label>
+        @if (postulacion()!.documentos.length) {
+          <ul class="doc-list">
+            @for (doc of postulacion()!.documentos; track doc.id) {
+              <li>
+                <span class="badge badge-neutral">{{ doc.tipoDocumento }}</span>
+                <button
+                  type="button"
+                  class="doc-open"
+                  (click)="abrirDocumento(doc)"
+                  [disabled]="downloadingDoc() === doc.id"
+                >
+                  {{ downloadingDoc() === doc.id ? 'Abriendo documento...' : 'Abrir documento' }}
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">No se adjuntaron documentos.</p>
+        }
+      </div>
+
+      @if (postulacion()!.observacionAdmin) {
+        <div class="alert alert-info">
+          <strong>Observación previa:</strong> {{ postulacion()!.observacionAdmin }}
+        </div>
+      }
+
+      @if (esRevisable) {
+        <div class="divider"></div>
+        <form [formGroup]="form" class="field">
+          <label for="observacion">Observación (opcional)</label>
+          <textarea id="observacion" class="textarea" formControlName="observacion" placeholder="Comentario para el postulante…"></textarea>
+        </form>
+        <div class="row gap-3">
+          <button type="button" class="btn btn-primary" [disabled]="procesando()" (click)="aprobar()">
+            ✓ Aprobar y asignar rol TÉCNICO
+          </button>
+          <button type="button" class="btn btn-danger" [disabled]="procesando()" (click)="rechazar()">
+            ✕ Rechazar
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

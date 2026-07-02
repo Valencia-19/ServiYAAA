@@ -1,0 +1,65 @@
+
+> serviya-frontend@1.0.0 start
+> ng serve --port 4301 --host localhost
+
+Initial chunk files                      | Names                        |  Raw size
+polyfills.js                             | polyfills                    |  88.09 kB | 
+styles.css                               | styles                       |  20.04 kB | 
+main.js                                  | main                         |  15.79 kB | 
+chunk-7J4OWVQA.js                        | -                            |   7.09 kB | 
+chunk-IY42PSZZ.js                        | -                            | 951 bytes | 
+chunk-SHAOKUVO.js                        | -                            | 938 bytes | 
+chunk-N4YF37D5.js                        | -                            | 367 bytes | 
+chunk-OPNGQ4Q6.js                        | -                            | 173 bytes | 
+
+                                         | Initial total                | 133.38 kB
+
+Lazy chunk files                         | Names                        |  Raw size
+especialidades.component-SOJOY2LS.js     | especialidades-component     |  56.41 kB | 
+postular.component-TBLZBNUB.js           | postular-component           |  55.35 kB | 
+mi-perfil.component-ODPJQHII.js          | mi-perfil-component          |  47.50 kB | 
+disponibilidad.component-6A53TO5U.js     | disponibilidad-component     |  39.92 kB | 
+catalogo-servicios.component-H3WQ2G57.js | catalogo-servicios-component |  39.29 kB | 
+ubicacion.component-MJ54RRY7.js          | ubicacion-component          |  33.42 kB | 
+tecnico-dashboard.component-AILW2Q2X.js  | tecnico-dashboard-component  |  32.85 kB | 
+chunk-VXWGR6Y6.js                        | -                            |  32.36 kB | 
+trabajos.component-DEUIN6WD.js           | trabajos-component           |  32.16 kB | 
+request-create.component-VX43JMGC.js     | request-create-component     |  30.56 kB | 
+ofertas.component-Z3DEKOWA.js            | ofertas-component            |  29.48 kB | 
+estado-postulacion.component-5NJIR3WV.js | estado-postulacion-component |  28.73 kB | 
+request-detail.component-57EWWT46.js     | request-detail-component     |  28.23 kB | 
+profile-page.component-KTSJBKQC.js       | profile-page-component       |  21.71 kB | 
+app-shell.component-HZFODQCU.js          | app-shell-component          |  20.96 kB | 
+...and 22 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [11.706 seconds]
+
+Watch mode enabled. Watching for file changes...
+  ➜  Local:   http://localhost:4301/
+Initial chunk files                  | Names                    | Raw size
+main.js                              | main                     | 15.79 kB | 
+
+Lazy chunk files                     | Names                    | Raw size
+request-create.component-3W6OU3PV.js | request-create-component | 33.60 kB | 
+
+Application bundle generation complete. [3.651 seconds]
+
+Page reload sent to client(s).
+Initial chunk files                  | Names                    | Raw size
+main.js                              | main                     | 15.79 kB | 
+
+Lazy chunk files                     | Names                    | Raw size
+request-create.component-AY3G6CNJ.js | request-create-component | 34.36 kB | 
+
+Application bundle generation complete. [1.360 seconds]
+
+Page reload sent to client(s).
+Initial chunk files                  | Names                    | Raw size
+main.js                              | main                     | 15.79 kB | 
+
+Lazy chunk files                     | Names                    | Raw size
+request-create.component-7SQ7VXQD.js | request-create-component | 38.79 kB | 
+
+Application bundle generation complete. [1.813 seconds]
+
+Page reload sent to client(s).

@@ -1,0 +1,84 @@
+<div class="stack gap-5">
+  <div class="card card-elevated welcome-card">
+    <div>
+      <span class="badge badge-info">Cuenta segura</span>
+      <h1 style="margin-top: var(--sp-3)">Seguridad de la cuenta</h1>
+      <p style="margin:0">Actualiza tu contraseña y gestiona tu correo de acceso.</p>
+    </div>
+  </div>
+
+  @if (auth.currentUser()?.mustChangePassword) {
+    <div class="alert alert-danger">Debes cambiar la contraseña temporal antes de continuar.</div>
+  }
+
+  <section class="card" style="max-width: 760px">
+    <h2>Cambiar contraseña</h2>
+    <p class="muted">Al terminar se cerrarán tus sesiones activas.</p>
+    @if (passwordError()) { <div class="alert alert-danger">{{ passwordError() }}</div> }
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="stack gap-4">
+      <div class="field">
+        <label for="currentPassword">Contraseña actual *</label>
+        <div class="row gap-2">
+          <input id="currentPassword" class="input" [type]="showCurrentPassword ? 'text' : 'password'" formControlName="currentPassword" />
+          <button type="button" class="btn btn-secondary" (click)="showCurrentPassword = !showCurrentPassword">{{ showCurrentPassword ? 'Ocultar' : 'Mostrar' }}</button>
+        </div>
+        @if (passwordForm.controls.currentPassword.hasError('incorrect')) {
+          <span class="field-error">La contraseña actual no coincide con la registrada.</span>
+        } @else if (passwordForm.controls.currentPassword.invalid && passwordForm.controls.currentPassword.touched) {
+          <span class="field-error">La contraseña actual es obligatoria.</span>
+        }
+      </div>
+      <div class="field">
+        <label for="newPassword">Nueva contraseña *</label>
+        <div class="row gap-2">
+          <input id="newPassword" class="input" [type]="showNewPassword ? 'text' : 'password'" formControlName="newPassword" />
+          <button type="button" class="btn btn-secondary" (click)="showNewPassword = !showNewPassword">{{ showNewPassword ? 'Ocultar' : 'Mostrar' }}</button>
+        </div>
+        @if (passwordForm.controls.newPassword.invalid && passwordForm.controls.newPassword.touched) {
+          <span class="field-error">Debe tener entre 6 y 100 caracteres.</span>
+        }
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirmar nueva contraseña *</label>
+        <div class="row gap-2">
+          <input id="confirmPassword" class="input" [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmPassword" />
+          <button type="button" class="btn btn-secondary" (click)="showConfirmPassword = !showConfirmPassword">{{ showConfirmPassword ? 'Ocultar' : 'Mostrar' }}</button>
+        </div>
+        @if (passwordForm.hasError('passwordMismatch') && passwordForm.controls.confirmPassword.touched) {
+          <span class="field-error">Las contraseñas no coinciden.</span>
+        }
+      </div>
+      <button class="btn btn-primary" type="submit" [disabled]="changingPassword()">
+        {{ changingPassword() ? 'Actualizando...' : 'Cambiar contraseña' }}
+      </button>
+    </form>
+  </section>
+
+  @if (auth.hasRole('TRABAJADOR')) {
+    <section class="card" style="max-width: 760px">
+      <h2>Solicitar cambio de correo</h2>
+      <p class="muted">Un administrador revisará la solicitud. Recibirás una notificación con la decisión.</p>
+      @if (emailError()) { <div class="alert alert-danger">{{ emailError() }}</div> }
+      @if (emailRequested()) { <div class="alert alert-success">Solicitud pendiente de revisión administrativa.</div> }
+      <form [formGroup]="emailForm" (ngSubmit)="requestEmailChange()" class="stack gap-4">
+        <div class="field">
+          <label for="newEmail">Nuevo correo *</label>
+          <input id="newEmail" class="input" type="email" formControlName="newEmail" />
+          @if (emailForm.controls.newEmail.invalid && emailForm.controls.newEmail.touched) {
+          <span class="field-error">Ingresa un correo válido.</span>
+          }
+        </div>
+        <div class="field">
+          <label for="emailCurrentPassword">Contraseña actual *</label>
+          <input id="emailCurrentPassword" class="input" type="password" formControlName="currentPassword" />
+          @if (emailForm.controls.currentPassword.invalid && emailForm.controls.currentPassword.touched) {
+            <span class="field-error">Confirma tu contraseña actual.</span>
+          }
+        </div>
+        <button class="btn btn-secondary" type="submit" [disabled]="requestingEmail()">
+          {{ requestingEmail() ? 'Enviando...' : 'Enviar solicitud' }}
+        </button>
+      </form>
+    </section>
+  }
+</div>
